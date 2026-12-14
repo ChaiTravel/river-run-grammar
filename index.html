@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Run: Grammar Pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6efe0; --card:#fffaf0; --ink:#1d2a35; --soft:#5b6770;
+  --river:#0f4c5c; --river2:#1b6b7d; --foam:#cfe6e6;
+  --red:#c8452f; --brass:#e0a43a; --good:#2e7d5b; --goodbg:#dff1e6; --bad:#b23a2a; --badbg:#f8e0da;
+  --line:#e2d6bd;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Atkinson Hyperlegible",system-ui,sans-serif;background:var(--paper);color:var(--ink);
+  font-size:18px;line-height:1.45;-webkit-text-size-adjust:100%;min-height:100vh}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.view{display:none}.view.on{display:block}
+
+.top{background:var(--river);color:#fff;padding:22px 16px 46px;position:relative;overflow:hidden}
+.top .inner{max-width:640px;margin:0 auto}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:700}
+.top h1{font-size:40px;font-weight:800;margin-top:6px}
+.top p{margin:8px 0 0;color:var(--foam);max-width:30em}
+.waves{position:absolute;left:0;right:0;bottom:-1px;height:28px;width:100%;display:block}
+
+.legs{display:grid;gap:12px;position:relative}
+.legs.first{margin-top:-22px}
+.sect{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);font-weight:700;margin:22px 0 10px}
+.leg{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);
+  border-radius:16px;padding:14px 16px;box-shadow:0 3px 0 var(--line);width:100%}
+.leg:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.leg .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--river);color:#fff;
+  display:grid;place-items:center;font-family:Fraunces,serif;font-weight:800;font-size:20px}
+.leg.voyage{background:var(--river);border-color:var(--river);color:#fff;box-shadow:0 3px 0 #0a3540;padding:18px 16px}
+.leg.voyage .num{background:var(--brass);color:var(--ink)}
+.leg.voyage .sub{color:var(--foam)}
+.leg .mid{min-width:0}
+.leg .t{font-family:Fraunces,serif;font-weight:800;font-size:20px;display:block}
+.leg .sub{font-size:15px;color:var(--soft);display:block}
+.leg .stars{margin-left:auto;flex:none;font-size:18px;letter-spacing:1px;color:var(--brass);white-space:nowrap}
+.stars .off{color:#cfc5ad}
+.voyage .stars .off{color:#3d7c8a}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:7px;overflow:hidden;width:100%;max-width:180px}
+.meter i{display:block;height:100%;background:var(--good);border-radius:3px}
+.linkrow{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.ghost{background:none;border:2px solid var(--river);color:var(--river);border-radius:999px;padding:10px 18px;font-weight:700}
+.note{font-size:14px;color:var(--soft);text-align:center;margin-top:16px}
+
+.hud{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.hud .quit{background:none;border:0;padding:8px 4px;color:var(--soft);font-weight:700}
+.hud .sp{flex:1}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.pill.hot{border-color:var(--red);color:var(--red)}
+.riverbar{position:relative;height:66px;margin:10px 0 6px;border-radius:14px;background:linear-gradient(var(--river2),var(--river));overflow:hidden}
+.riverbar svg.w{position:absolute;inset:auto 0 0 0;width:100%;height:22px;opacity:.35}
+.dock{position:absolute;right:8px;top:8px;font-size:12px;color:var(--foam);letter-spacing:.1em;text-transform:uppercase}
+.boat{position:absolute;bottom:12px;left:0;width:64px;transition:left .6s cubic-bezier(.3,1.3,.5,1)}
+.count{font-size:14px;color:var(--soft);font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+.lap{color:var(--red);text-align:right}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 10px;background:var(--paper);color:var(--soft);border:1.5px solid var(--line)}
+.tag.d2{color:var(--river);border-color:var(--river)}
+.tag.d3{color:var(--red);border-color:var(--red)}
+.qcard .ask{font-size:15px;color:var(--soft);font-weight:700;margin-bottom:6px}
+.qcard .ask.solo{font-family:Fraunces,serif;font-weight:600;font-size:22px;line-height:1.3;color:var(--ink);margin:0}
+.qcard .sent{font-family:Fraunces,serif;font-weight:600;font-size:23px;line-height:1.3}
+.blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--red);margin:0 .12em;transform:translateY(-2px)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--line);
+  border-radius:14px;padding:13px 14px;box-shadow:0 3px 0 var(--line);width:100%;min-height:54px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--paper);border:2px solid var(--line);
+  display:grid;place-items:center;font-weight:700;font-size:15px}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt.right{background:var(--goodbg);border-color:var(--good);box-shadow:0 3px 0 var(--good)}
+.opt.right .k{background:var(--good);border-color:var(--good);color:#fff}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);box-shadow:0 3px 0 var(--bad)}
+.opt.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt.dim{opacity:.55;box-shadow:none}
+.fb{margin-top:14px;border-radius:16px;padding:16px;display:none}
+.fb.on{display:block;animation:pop .25s ease-out}
+.fb.good{background:var(--goodbg);border:2px solid var(--good)}
+.fb.bad{background:var(--badbg);border:2px solid var(--bad)}
+.fb h3{font-size:21px;font-weight:800}
+.fb.good h3{color:var(--good)} .fb.bad h3{color:var(--bad)}
+.fb p{margin:6px 0 12px}
+.go{background:var(--red);color:#fff;border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:18px;
+  width:100%;box-shadow:0 4px 0 #8f2e1e}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #8f2e1e}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+.end{text-align:center;padding-top:10px}
+.end h2{font-size:34px;font-weight:800}
+.bigstars{font-size:54px;color:var(--brass);letter-spacing:6px;margin:8px 0}
+.bigstars .off{color:#d8cdb3}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 6px}
+.stat b{display:block;font-family:Fraunces,serif;font-size:26px}
+.stat span{font-size:13px;color:var(--soft);font-weight:700}
+.review{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+.review h3{font-size:19px;margin-bottom:6px}
+.review ul{margin:0;padding-left:20px}
+.review li{margin:8px 0}
+.btns{display:grid;gap:10px;margin-top:14px}
+
+.skrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
+.skrow:first-of-type{border-top:0}
+.skrow .nm{font-weight:700}
+.skrow .lv{font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;text-align:right}
+.skrow .lv.up{color:var(--good)} .skrow .lv.down{color:var(--bad)}
+.skrow .bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.skrow .bar i{display:block;height:100%;border-radius:4px;background:var(--brass)}
+.skrow .bar i.hi{background:var(--good)} .skrow .bar i.lo{background:var(--red)}
+.skrow .sm{grid-column:1/-1;font-size:13px;color:var(--soft)}
+
+.logleg{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.logleg h3{font-size:22px;color:var(--river)}
+.rule{margin-top:12px;padding-top:12px;border-top:2px dashed var(--line)}
+.rule b{display:block}
+.rule .ex{color:var(--soft);font-size:16px;margin-top:2px}
+.rule .ex i{color:var(--good);font-style:normal;font-weight:700}
+.back{background:none;border:0;color:var(--river);font-weight:700;padding:8px 0}
+.reset{margin-top:22px;text-align:center;font-size:15px;color:var(--soft)}
+.reset button{background:none;border:0;color:var(--bad);font-weight:700;text-decoration:underline;padding:8px}
+@media (prefers-reduced-motion:reduce){.boat{transition:none}.fb.on{animation:none}}
+</style>
+</head>
+<body>
+
+<section class="view on" id="home">
+  <div class="top"><div class="inner">
+    <div class="kicker">Mark Twain creative writing prep</div>
+    <h1>River Run:<br>Grammar Pilot</h1>
+    <p>Steer the steamboat downriver. The river learns what you know and sends the right water your way.</p>
+  </div>
+  <svg class="waves" viewBox="0 0 600 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14 Q25 0 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 T450 14 T500 14 T550 14 T600 14 V28 H0Z" fill="#f6efe0"/></svg>
+  </div>
+  <div class="wrap">
+    <div class="legs first" id="smart"></div>
+    <div class="sect">Or practice one topic</div>
+    <div class="legs" id="legs"></div>
+    <div class="linkrow">
+      <button class="ghost" id="openChart">Pilot's Chart: my skills</button>
+      <button class="ghost" id="openLog">Captain's Log: the rules</button>
+    </div>
+    <p class="note" id="homenote"></p>
+  </div>
+</section>
+
+<section class="view" id="play">
+  <div class="wrap">
+    <div class="hud">
+      <button class="quit" id="quit">&larr; Quit</button><span class="sp"></span>
+      <span class="pill" id="streak">Streak 0</span>
+      <span class="pill" id="score">0 pts</span>
+    </div>
+    <div class="riverbar">
+      <span class="dock">Dock &#9873;</span>
+      <svg class="w" viewBox="0 0 600 22" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q15 2 30 11 T60 11 T90 11 T120 11 T150 11 T180 11 T210 11 T240 11 T270 11 T300 11 T330 11 T360 11 T390 11 T420 11 T450 11 T480 11 T510 11 T540 11 T570 11 T600 11" fill="none" stroke="#fff" stroke-width="2"/></svg>
+      <svg class="boat" id="boat" viewBox="0 0 64 44" aria-hidden="true">
+        <circle cx="30" cy="4" r="3" fill="#cfe6e6" opacity=".8"/><circle cx="24" cy="2" r="2" fill="#cfe6e6" opacity=".6"/>
+        <rect x="27" y="8" width="5" height="14" fill="#1d2a35"/><rect x="36" y="10" width="5" height="12" fill="#1d2a35"/>
+        <rect x="26" y="8" width="7" height="3" fill="#c8452f"/><rect x="35" y="10" width="7" height="3" fill="#c8452f"/>
+        <rect x="18" y="20" width="32" height="10" rx="2" fill="#fffaf0"/>
+        <rect x="22" y="23" width="4" height="4" fill="#0f4c5c"/><rect x="30" y="23" width="4" height="4" fill="#0f4c5c"/><rect x="38" y="23" width="4" height="4" fill="#0f4c5c"/>
+        <path d="M6 30 H58 L52 40 H12 Z" fill="#e0a43a"/>
+        <circle cx="10" cy="33" r="8" fill="none" stroke="#c8452f" stroke-width="3"/><path d="M10 25V41M2 33H18" stroke="#c8452f" stroke-width="2"/>
+      </svg>
+    </div>
+    <div class="count"><span id="count"></span><span id="lap" class="lap"></span></div>
+    <div class="qcard">
+      <div class="tags"><span class="tag" id="tagd"></span><span class="tag" id="tagk"></span></div>
+      <div class="ask" id="ask"></div>
+      <div class="sent" id="sent"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="fb" id="fb" aria-live="polite">
+      <h3 id="fbh"></h3><p id="fbp"></p>
+      <button class="go" id="next">Next</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="end">
+  <div class="wrap end">
+    <div class="kicker" style="color:var(--red)" id="endleg"></div>
+    <h2 id="endh"></h2>
+    <div class="bigstars" id="endstars"></div>
+    <div class="stats">
+      <div class="stat"><b id="sFirst"></b><span>first try</span></div>
+      <div class="stat"><b id="sScore"></b><span>points</span></div>
+      <div class="stat"><b id="sStreak"></b><span>best streak</span></div>
+    </div>
+    <div class="review" id="review"></div>
+    <div class="review" id="moved"></div>
+    <div class="btns">
+      <button class="go" id="again">Go again</button>
+      <button class="ghost" id="home2">Back to the map</button>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="chart">
+  <div class="wrap">
+    <button class="back" data-home>&larr; Back to the map</button>
+    <h2 style="font-size:32px;font-weight:800">Pilot's Chart</h2>
+    <p style="margin:6px 0 0;color:var(--soft)" id="chartsum"></p>
+    <div id="chartbody"></div>
+    <div class="reset" id="resetbox"><button id="reset">Reset all progress</button></div>
+  </div>
+</section>
+
+<section class="view" id="log">
+  <div class="wrap">
+    <button class="back" data-home>&larr; Back to the map</button>
+    <h2 style="font-size:32px;font-weight:800">Captain's Log</h2>
+    <p style="margin:6px 0 0;color:var(--soft)">The rules behind every question.</p>
+    <div id="logbody"></div>
+  </div>
+</section>
+
+<script>
+/* Skills: leg, name, rule, example. Questions: [difficulty 1-3, prompt (0 = default), sentence (0 = none), options (FIRST is correct), why] */
+const SK = {
+  sv_between:{leg:`agree`,name:`Find the real subject`,rule:`Cross out the words between the subject and the verb. Phrases like "of crayons" or "along with her brothers" don't change the subject.`,ex:`The <i>box</i> of crayons <i>is</i> on the shelf.`},
+  sv_indef:{leg:`agree`,name:`Each, everybody, both, some`,rule:`Each, every, everybody, nobody, neither and one are singular. Both, few, many and several are plural. Some and all depend on the noun that follows.`,ex:`<i>Each</i> of the players <i>has</i> a bottle.`},
+  sv_compound:{leg:`agree`,name:`Subjects joined by and, or, nor`,rule:`And makes a plural, unless the two words name one thing. With or / nor, match the subject closer to the verb.`,ex:`Neither Mom nor my <i>cousins want</i> to go.`},
+  sv_invert:{leg:`agree`,name:`Here, there and questions`,rule:`The subject comes after the verb. Flip the sentence in your head to check.`,ex:`There <i>are</i> three <i>reasons</i>.`},
+  sv_collective:{leg:`agree`,name:`Groups, amounts and titles`,rule:`A group acting as one, an amount, a title, or a subject like mathematics takes a singular verb. Scissors and pants are plural.`,ex:`The <i>team plays</i> on Saturday.`},
+  pa_agree:{leg:`agree`,name:`Pronouns that match`,rule:`A pronoun must match the noun it replaces, and a sentence shouldn't switch between I, you and they partway through.`,ex:`The <i>players</i> grabbed <i>their</i> helmets.`},
+
+  p_series:{leg:`punct`,name:`Commas in lists and between adjectives`,rule:`Commas separate three or more items. Put a comma between two adjectives only if you could say "and" between them.`,ex:`a <i>long, exhausting</i> hike / three small wooden boats`},
+  p_compound:{leg:`punct`,name:`Commas with openers and joiners`,rule:`Comma after an opening word or phrase. Comma before and / but / so only when it joins two full sentences.`,ex:`<i>After the hike,</i> we rested<i>, but</i> Leo kept going.`},
+  p_nonrestrict:{leg:`punct`,name:`Setting off extra information`,rule:`Extra information gets a comma, dash or parenthesis on BOTH sides. Information the sentence needs gets none.`,ex:`Mr. Chen<i>,</i> our music teacher<i>,</i> plays the cello.`},
+  p_dialogue:{leg:`punct`,name:`Dialogue`,rule:`End marks go inside the quotation marks, the tag stays lowercase, and a comma separates the tag from the quote. No quotation marks when you only report what was said.`,ex:`<i>"Where is it?" asked</i> Sam.`},
+  p_apos:{leg:`punct`,name:`Apostrophes`,rule:`One owner: 's. Plural owners ending in s: s'. Children's, men's. It's = it is. Its, theirs and ours never take an apostrophe.`,ex:`the <i>dog's</i> leash / three <i>girls'</i> bags`},
+  p_semi:{leg:`punct`,name:`Semicolons, colons and hyphens`,rule:`A semicolon joins two full sentences without and / but. A colon comes after a full sentence to introduce a list or explanation. A hyphen joins words that work as one adjective.`,ex:`The rain stopped<i>;</i> the game continued.`},
+  p_caps:{leg:`punct`,name:`Capitals, end marks and direct address`,rule:`Capitalize specific names, places, holidays, months and languages, but not seasons or school subjects. Use a comma when speaking to someone by name.`,ex:`<i>Sam,</i> do you take <i>Spanish</i> in the <i>fall</i>?`},
+
+  s_frag:{leg:`struct`,name:`Fragments and complete sentences`,rule:`A sentence needs a subject, a verb and a complete thought. A group of words starting with because, when or although needs another part to finish it.`,ex:`When the bell rang. (Then what?)`},
+  s_runon:{leg:`struct`,name:`Run-ons and comma splices`,rule:`Two sentences can't be jammed together or joined by only a comma. Fix with a period, a semicolon, or comma + and / but / so.`,ex:`The power went out<i>, so</i> we lit candles.`},
+  s_types:{leg:`struct`,name:`Clauses and sentence types`,rule:`An independent clause can stand alone. Simple: one clause. Compound: two independent clauses joined. Complex: one independent + one dependent. Compound-complex: both.`,ex:`<i>When the whistle blew,</i> the players ran. (complex)`},
+  s_combine:{leg:`struct`,name:`Combining and trimming sentences`,rule:`Pick the joining word that fits the meaning (so = result, but / although = contrast, because = reason), keep every idea, and cut repeated words.`,ex:`<i>Although</i> she was tired, she kept working.`},
+  s_parallel:{leg:`struct`,name:`Parallel structure`,rule:`Items in a list or pair must all be in the same form.`,ex:`swimming, reading, and <i>drawing</i>`},
+  s_modifier:{leg:`struct`,name:`Misplaced and dangling modifiers`,rule:`Put a describing phrase right next to what it describes. An opening -ing phrase must describe the subject that comes right after the comma.`,ex:`<i>Walking to school, I</i> saw a rainbow.`},
+  s_voice:{leg:`struct`,name:`Active and passive voice`,rule:`Active: the subject does the action. Passive: the subject receives it (was / were / been + verb, often with "by").`,ex:`Active: <i>A dog chased her.</i> Passive: She was chased by a dog.`},
+
+  u_case:{leg:`usage`,name:`I or me, who or whom, myself`,rule:`Drop the other person to test: "gave it to me." Who = he / she. Whom = him / her. Use myself only when I is already in the sentence.`,ex:`<i>She</i> and I built it. / to Sam and <i>me</i>`},
+  u_vague:{leg:`usage`,name:`Clear pronouns`,rule:`A pronoun must point to exactly one noun. If "it" or "she" could mean two things, name the noun instead.`,ex:`When Ana called Rosa, <i>she</i> was upset. (Who?)`},
+  u_tense:{leg:`usage`,name:`Verb tenses`,rule:`Stay in one tense. After has / have / had use the special past form: written, rung, frozen, swum.`,ex:`She had <i>written</i> her poem.`},
+  u_confused:{leg:`usage`,name:`Commonly confused words`,rule:`They're / their / there. Affect is the action; effect is the result. Fewer for things you can count. Lie = rest; lay = put something down.`,ex:`<i>They're</i> putting <i>their</i> boots over <i>there</i>.`},
+  u_compare:{leg:`usage`,name:`Comparing and describing`,rule:`Two things: -er or more. Three or more: -est or most. Never both. Adverbs describe actions; after feel, taste, smell and seem use an adjective. Only one negative.`,ex:`the <i>smaller</i> of two / sang <i>well</i> / tastes <i>delicious</i>`},
+
+  t_pos:{leg:`terms`,name:`Parts of speech`,rule:`Noun = person, place, thing, idea. Verb = action or being. Adjective describes a noun. Adverb describes an action. Preposition shows position or time. Articles: a, an, the. The job a word does in the sentence decides its part of speech.`,ex:`One <i>of</i> the oracles <i>in</i> Greece (prepositions)`},
+  t_kinds:{leg:`terms`,name:`Kinds of nouns and verbs`,rule:`Proper nouns name a specific one. Collective nouns name a group. Abstract nouns name ideas. Linking verbs (is, seems, smells, grew) connect the subject to a description. Helping verbs come before the main verb.`,ex:`The soup <i>smells</i> delicious. (linking)`},
+  t_parts:{leg:`terms`,name:`Parts of a sentence`,rule:`Subject = who or what. Predicate = what the subject does. Direct object receives the action. Indirect object = to whom. A prepositional phrase starts with a preposition and ends with a noun.`,ex:`Grandma mailed <i>Lucy</i> a <i>postcard</i>.`},
+  t_conj:{leg:`terms`,name:`Conjunctions`,rule:`Coordinating: for, and, nor, but, or, yet, so. Subordinating: because, although, when, if. Pairs: either / or, neither / nor, both / and, not only / but also.`,ex:`<i>Neither</i> the hat <i>nor</i> the gloves fit.`},
+  t_words:{leg:`terms`,name:`Word relationships`,rule:`Homophones sound the same. Homographs are spelled the same. Synonyms mean the same. Antonyms are opposites.`,ex:`<i>peak / peek</i> = homophones. <i>wind / wind</i> = homographs.`},
+  t_kindsent:{leg:`terms`,name:`Four kinds of sentences`,rule:`Declarative states. Interrogative asks. Imperative commands (the hidden subject is you). Exclamatory shows strong feeling.`,ex:`<i>Close the door.</i> (imperative)`}
+};
+
+const BANK = {
+sv_between:[
+ [1,0,`The box of crayons ___ on the top shelf.`,[`is`,`are`,`were`,`be`],`The subject is box, not crayons. One box is.`],
+ [1,0,`The dogs that live next to Mr. Ortiz ___ every morning.`,[`bark`,`barks`,`is barking`,`has barked`],`The subject is dogs, not Mr. Ortiz. Dogs bark.`],
+ [1,`Which sentence is written correctly?`,0,[`The stories in that magazine are funny.`,`The stories in that magazine is funny.`,`The story in that magazine are funny.`,`The stories in that magazine was funny.`],`Stories is plural, so it needs are.`],
+ [2,0,`One of my teeth ___ loose.`,[`is`,`are`,`were`,`have been`],`The subject is one, not teeth. One is loose.`],
+ [2,0,`Mia, along with her two brothers, ___ the bus to school.`,[`rides`,`ride`,`are riding`,`have ridden`],`The subject is still just Mia. The part between the commas is extra.`],
+ [2,0,`The bouquet of roses and lilies ___ wonderful.`,[`smells`,`smell`,`are smelling`,`have smelled`],`The subject is bouquet (one bouquet), not roses and lilies.`],
+ [3,0,`The captain, as well as the sailors, ___ ready to cast off.`,[`is`,`are`,`were`,`have been`],`"As well as the sailors" is extra. The subject is captain, which is singular.`],
+ [3,0,`The sound of the fireworks, which echoed across three valleys, ___ the horses.`,[`frightens`,`frighten`,`are frightening`,`have frightened`],`Strip away everything in the middle: the sound frightens.`],
+ [3,0,`A list of the winners and their prizes ___ posted outside the gym.`,[`is`,`are`,`were`,`have been`],`The subject is list. One list is posted.`]
+],
+sv_indef:[
+ [1,0,`Each of the players ___ a water bottle.`,[`has`,`have`,`are having`,`were having`],`Each is singular, so it takes has.`],
+ [1,0,`Everybody in both classes ___ excited about the trip.`,[`is`,`are`,`were`,`be`],`Everybody is singular, even though it feels like a lot of people.`],
+ [2,0,`Both of the windows ___ open.`,[`are`,`is`,`was`,`has been`],`Both always means two, so it is plural.`],
+ [2,0,`Neither of the answers ___ correct.`,[`is`,`are`,`were`,`be`],`Neither means "not one and not the other." It is singular.`],
+ [2,0,`Few of the campers ___ how to build a fire.`,[`know`,`knows`,`is knowing`,`has known`],`Few is plural: few know.`],
+ [2,0,`Nobody in the bleachers ___ the final score.`,[`knows`,`know`,`are knowing`,`have known`],`Nobody is singular: nobody knows.`],
+ [3,0,`Some of the cake ___ missing.`,[`is`,`are`,`were`,`have been`],`Some depends on the noun after "of." Cake is one thing, so some is.`],
+ [3,0,`Some of the cookies ___ missing.`,[`are`,`is`,`was`,`has been`],`Some depends on the noun after "of." Cookies can be counted, so some are.`],
+ [3,0,`Everyone except the twins ___ finished the project.`,[`has`,`have`,`are`,`were`],`Everyone is singular. "Except the twins" doesn't change that.`]
+],
+sv_compound:[
+ [1,0,`My mom and my aunt ___ at the same hospital.`,[`work`,`works`,`is working`,`has worked`],`Two people joined by and make a plural subject: they work.`],
+ [2,0,`Neither my sister nor my cousins ___ to leave early.`,[`want`,`wants`,`is wanting`,`has wanted`],`With nor, the verb matches the closer subject: cousins want.`],
+ [2,0,`Neither the puppies nor the kitten ___ the loud vacuum.`,[`likes`,`like`,`are liking`,`have liked`],`Kitten is closer to the verb, and one kitten likes.`],
+ [2,0,`Macaroni and cheese ___ my favorite dinner.`,[`is`,`are`,`were`,`have been`],`Macaroni and cheese is one dish, so it counts as one thing.`],
+ [2,0,`The poet and the painter ___ sharing a studio.`,[`are`,`is`,`was`,`has been`],`Two different people joined by and: they are.`],
+ [3,0,`Either the coaches or the principal ___ the awards each spring.`,[`presents`,`present`,`are presenting`,`have presented`],`With or, match the closer subject: the principal presents.`],
+ [3,0,`Not only the players but also the coach ___ nervous.`,[`was`,`were`,`are`,`have been`],`The verb matches the closer subject, coach, which is singular.`]
+],
+sv_invert:[
+ [1,0,`There ___ three reasons I love this book.`,[`are`,`is`,`was`,`be`],`Flip it: three reasons are there. Reasons is plural.`],
+ [1,0,`Here ___ the keys you were looking for.`,[`are`,`is`,`was`,`be`],`Flip it: the keys are here. Keys is plural.`],
+ [1,0,`Where ___ my sneakers?`,[`are`,`is`,`was`,`has`],`Flip it: my sneakers are where? Sneakers is plural.`],
+ [2,0,`There ___ a box of old letters in the attic.`,[`is`,`are`,`were`,`be`],`The subject is box, not letters: a box is there.`],
+ [2,0,`On the top shelf ___ my grandfather's trophies.`,[`sit`,`sits`,`is sitting`,`has sat`],`Flip it: my grandfather's trophies sit on the top shelf.`],
+ [3,0,`Under the bridge ___ two enormous turtles.`,[`live`,`lives`,`is living`,`has lived`],`The subject is turtles, which comes after the verb: two turtles live.`],
+ [3,0,`___ either of your brothers play the drums?`,[`Does`,`Do`,`Are`,`Have`],`Either is singular (either one), so it takes does.`]
+],
+sv_collective:[
+ [2,0,`The team ___ its first game on Saturday.`,[`plays`,`play`,`are playing`,`have played`],`The team is acting as one group (notice "its"), so the verb is singular.`],
+ [2,0,`Mathematics ___ my strongest subject.`,[`is`,`are`,`were`,`have been`],`Mathematics ends in s, but it is one subject.`],
+ [2,0,`The news about the storms ___ on every channel.`,[`is`,`are`,`were`,`have been`],`News looks plural but is singular: the news is.`],
+ [2,0,`Our class ___ planning a surprise for Ms. Rivera.`,[`is`,`are`,`were`,`have been`],`The class is acting together as one group.`],
+ [3,0,`Twenty dollars ___ too much for that poster.`,[`is`,`are`,`were`,`have been`],`An amount of money counts as one sum.`],
+ [3,0,`"The Three Musketeers" ___ my favorite adventure novel.`,[`is`,`are`,`were`,`have been`],`A title names one book, even when it sounds plural.`],
+ [3,0,`The scissors ___ in the top drawer.`,[`are`,`is`,`was`,`has been`],`Scissors, pants and glasses are always plural.`]
+],
+pa_agree:[
+ [1,0,`My grandmother loves ___ garden.`,[`her`,`their`,`its`,`his`],`Grandmother is one woman, so the pronoun is her.`],
+ [2,0,`The twins forgot ___ lunches.`,[`their`,`his`,`its`,`her`],`Twins is plural, so the pronoun is their.`],
+ [2,0,`The bird built ___ nest in our gutter.`,[`its`,`their`,`it's`,`our`],`One bird, so its. (It's would mean "it is.")`],
+ [2,0,`The players grabbed ___ helmets and ran onto the field.`,[`their`,`his`,`its`,`your`],`Players is plural, so the pronoun is their.`],
+ [3,0,`Neither Maya nor Sofia remembered ___ umbrella.`,[`her`,`their`,`its`,`our`],`Neither...nor means one girl at a time, so the pronoun is singular: her.`],
+ [3,0,`The committee announced ___ decision on Friday.`,[`its`,`their`,`her`,`our`],`The committee is acting as one group, so the pronoun is its.`],
+ [3,`Which sentence keeps its pronouns consistent?`,0,[`When students study every night, they remember more.`,`When students study every night, you remember more.`,`When a student studies every night, we remember more.`,`When students study every night, he remembers more.`],`Students is plural and third person, so the matching pronoun is they.`],
+ [3,`Which sentence has an incorrect shift in pronouns?`,0,[`I like hiking because you get to see amazing views.`,`I like hiking because I get to see amazing views.`,`We like hiking because we get to see amazing views.`,`You will like hiking because you get to see amazing views.`],`It starts with I and then switches to you. Stay with one person.`]
+],
+
+p_series:[
+ [1,`Which sentence uses commas correctly?`,0,[`We packed sandwiches, apples, and juice for the picnic.`,`We packed, sandwiches apples and juice for the picnic.`,`We packed sandwiches apples, and juice, for the picnic.`,`We packed sandwiches, apples and, juice for the picnic.`],`Commas go between the items in a list.`],
+ [1,`Which sentence uses commas correctly?`,0,[`My dog can sit, roll over, and shake hands.`,`My dog can sit roll over, and shake hands.`,`My dog, can sit, roll over and shake hands.`,`My dog can sit, roll over, and, shake hands.`],`Three actions in a list: a comma after each one except the last.`],
+ [2,`Which sentence uses commas correctly?`,0,[`The recipe calls for flour, sugar, eggs, and butter.`,`The recipe calls for, flour sugar eggs and butter.`,`The recipe calls for flour sugar, eggs, and butter.`,`The recipe calls for flour, sugar, eggs, and, butter.`],`Each item in the list is followed by a comma, and no comma comes after "and."`],
+ [3,`Which sentence uses commas correctly?`,0,[`It was a long, exhausting hike.`,`It was a long exhausting, hike.`,`It was, a long exhausting hike.`,`It was a long, exhausting, hike.`],`You could say "long and exhausting," so a comma goes between them. Never put a comma before the noun.`],
+ [3,`Which sentence uses commas correctly?`,0,[`The shy, quiet kitten hid under the couch.`,`The shy quiet, kitten hid under the couch.`,`The, shy quiet kitten hid under the couch.`,`The shy, quiet, kitten hid under the couch.`],`"Shy and quiet" works, so the two adjectives get a comma between them, but not before kitten.`],
+ [3,`Which sentence is punctuated correctly?`,0,[`We built three small wooden boats.`,`We built three, small, wooden boats.`,`We built three small, wooden, boats.`,`We built three, small wooden boats.`],`You can't say "three and small and wooden boats," so these adjectives take no commas.`]
+],
+p_compound:[
+ [1,`Which sentence uses the comma correctly?`,0,[`After the long hike, we drank lemonade.`,`After the long hike we, drank lemonade.`,`After, the long hike we drank lemonade.`,`After the long, hike we drank lemonade.`],`The comma goes after the opening phrase, right before the main sentence starts.`],
+ [2,`Which sentence uses the comma correctly?`,0,[`I wanted to go outside, but it started to rain.`,`I wanted to go outside but, it started to rain.`,`I wanted, to go outside but it started to rain.`,`I wanted to go outside, but, it started to rain.`],`Two full sentences joined by but need a comma before but.`],
+ [2,`Which sentence uses the comma correctly?`,0,[`When the bell rang, the hallway filled with noise.`,`When the bell rang the hallway, filled with noise.`,`When, the bell rang the hallway filled with noise.`,`When the bell, rang the hallway filled with noise.`],`The opening "When..." part ends at rang, so the comma goes there.`],
+ [2,`Which sentence uses the comma correctly?`,0,[`Yes, I would love another slice.`,`Yes I would, love another slice.`,`Yes I, would love another slice.`,`Yes I would love, another slice.`],`An opening word like yes, no or well is followed by a comma.`],
+ [2,`Which sentence uses the comma correctly?`,0,[`The sky grew dark, so we headed home.`,`The sky grew dark so, we headed home.`,`The sky, grew dark so we headed home.`,`The sky grew, dark so we headed home.`],`Two full sentences joined by so: the comma goes before so.`],
+ [3,`Which sentence is punctuated correctly?`,0,[`Leo grabbed his backpack and ran for the bus.`,`Leo grabbed his backpack, and ran for the bus.`,`Leo, grabbed his backpack and ran for the bus.`,`Leo grabbed, his backpack and ran for the bus.`],`There is only one subject (Leo) doing two things. No second sentence, so no comma before and.`],
+ [3,`Which sentence is punctuated correctly?`,0,[`However, the second experiment worked perfectly.`,`However the second experiment, worked perfectly.`,`However the second, experiment worked perfectly.`,`However the second experiment worked, perfectly.`],`An opening transition word like however is followed by a comma.`],
+ [3,`Which sentence is punctuated correctly?`,0,[`You finished the book, didn't you?`,`You finished the book didn't you?`,`You finished, the book didn't you?`,`You finished the book, didnt you?`],`A little question tacked on the end is set off with a comma, and didn't needs its apostrophe.`]
+],
+p_nonrestrict:[
+ [2,`Which sentence uses commas correctly?`,0,[`Mr. Chen, our music teacher, plays the cello.`,`Mr. Chen our music teacher, plays the cello.`,`Mr. Chen, our music teacher plays the cello.`,`Mr. Chen our music teacher plays, the cello.`],`The extra information (our music teacher) gets a comma on both sides.`],
+ [2,`Choose the answer that shows the best punctuation.`,`My three cousins Ava Ben and Cole are visiting this weekend.`,[`My three cousins, Ava, Ben, and Cole, are visiting this weekend.`,`My three cousins, Ava, Ben, and Cole are visiting this weekend.`,`My three cousins Ava, Ben, and Cole, are visiting this weekend.`,`My three cousins: Ava, Ben, and Cole are visiting this weekend.`],`The names are extra information, so the whole list needs a comma before it AND after it.`],
+ [2,`Choose the answer that shows the best punctuation.`,`The school colors blue and gold were painted on every wall.`,[`The school colors, blue and gold, were painted on every wall.`,`The school colors, blue and gold were painted on every wall.`,`The school colors blue, and gold, were painted on every wall.`,`The school colors: blue and gold, were painted on every wall.`],`Lift "blue and gold" out and the sentence still works, so it gets a comma on each side.`],
+ [2,`Choose the answer that shows the best punctuation.`,`Two planets Venus and Mars can be seen without a telescope.`,[`Two planets, Venus and Mars, can be seen without a telescope.`,`Two planets, Venus and Mars can be seen without a telescope.`,`Two planets Venus, and Mars can be seen without a telescope.`,`Two planets, Venus, and Mars, can be seen without a telescope.`],`Venus and Mars is one chunk of extra information: one comma before it, one after it, none inside a list of two.`],
+ [3,`Which sentence uses dashes correctly?`,0,[`The winner—a shy fourth grader—stunned the crowd.`,`The winner—a shy fourth grader stunned the crowd.`,`The winner a shy—fourth grader—stunned the crowd.`,`The—winner a shy fourth grader—stunned the crowd.`],`Dashes work in pairs around extra information, just like commas.`],
+ [3,`Which sentence uses parentheses correctly?`,0,[`The museum (which opened in 1902) is free on Fridays.`,`The museum (which opened in 1902 is free on Fridays).`,`The (museum which opened in 1902) is free on Fridays.`,`The museum which (opened in 1902 is) free on Fridays.`],`Parentheses wrap only the extra part. Take it out and the sentence still works.`],
+ [3,`Which sentence is punctuated correctly?`,0,[`My bike, which I got last summer, already needs new tires.`,`My bike which I got last summer, already needs new tires.`,`My bike, which I got last summer already needs new tires.`,`My bike which, I got last summer, already needs new tires.`],`"Which I got last summer" is extra information about my bike, so it gets a comma on both sides.`],
+ [3,`Which sentence is punctuated correctly?`,0,[`The student who wins the spelling bee will get a trophy.`,`The student, who wins the spelling bee, will get a trophy.`,`The student who wins, the spelling bee will get a trophy.`,`The student who wins the spelling bee, will get a trophy.`],`"Who wins the spelling bee" tells us WHICH student. The sentence needs it, so it gets no commas.`]
+],
+p_dialogue:[
+ [1,`Which sentence is punctuated correctly?`,0,[`"Watch out for the puddle!" shouted Dad.`,`"Watch out for the puddle"! shouted Dad.`,`"Watch out for the puddle!" Shouted Dad.`,`Watch out for the puddle! "shouted Dad."`],`The exclamation point goes inside the quotes, and shouted stays lowercase.`],
+ [1,`Which sentence is punctuated correctly?`,0,[`Maya said, "I finished my story."`,`Maya said "I finished my story".`,`Maya said, "I finished my story".`,`Maya said, "i finished my story."`],`Comma after said, capital letter to start the quote, period inside the quotes.`],
+ [2,`Which sentence is punctuated correctly?`,0,[`"Please pass the salt," said Nina.`,`"Please pass the salt." said Nina.`,`"Please pass the salt", said Nina.`,`"Please pass the salt" said Nina.`],`When a statement is followed by a tag, its period turns into a comma inside the quotes.`],
+ [2,`Which sentence is punctuated correctly?`,0,[`"I think," said Leo, "that the dragon is friendly."`,`"I think", said Leo, "that the dragon is friendly".`,`"I think," said Leo "That the dragon is friendly."`,`"I think, said Leo, that the dragon is friendly."`],`Each spoken part gets its own quotation marks, with commas around said Leo.`],
+ [2,`Which sentence is written correctly?`,0,[`"Do you know where the captain went?" asked the sailor.`,`"Do you know where the captain went?" Asked the sailor.`,`"Do you know where the captain went." asked the sailor.`,`"Do you know where the captain went"? asked the sailor.`],`It is a question, so the question mark goes inside the quotes, and asked stays lowercase.`],
+ [2,`Which sentence is written correctly?`,0,[`"What a magnificent castle!" whispered Elena.`,`"What a magnificent castle"! whispered Elena.`,`What a magnificent castle! "whispered Elena."`,`"What a magnificent castle!" Whispered Elena.`],`The exclamation point belongs to what Elena said, so it stays inside the quotes.`],
+ [3,`Which sentence is written correctly?`,0,[`"Where," asked Tomas, "did you hide the map?"`,`"Where", asked Tomas, "did you hide the map"?`,`"Where," asked Tomas, "Did you hide the map?"`,`"Where, asked Tomas, did you hide the map?"`],`Both spoken halves get quotation marks, the second half stays lowercase, and the question mark goes inside.`],
+ [3,`Which sentence is written correctly?`,0,[`Dad said that we could stay up late.`,`Dad said that "we could stay up late."`,`Dad said, that we could stay up late.`,`Dad said that, "We could stay up late."`],`This only reports what Dad said. It isn't his exact words, so it takes no quotation marks and no comma.`]
+],
+p_apos:[
+ [1,`One dog owns the leash. Which word fits?`,`The ___ leash was tangled.`,[`dog's`,`dogs`,`dogs'`,`dog's'`],`One owner gets apostrophe + s.`],
+ [1,0,`___ going to love this ending.`,[`You're`,`Your`,`Youre`,`Your'`],`You're = you are. You are going to love it.`],
+ [2,0,`All three ___ backpacks were soaked.`,[`girls'`,`girl's`,`girls`,`girls's`],`Three girls own the backpacks, so the apostrophe goes after the s.`],
+ [2,0,`The robot lost ___ arm, and now ___ stuck.`,[`its … it's`,`it's … its`,`its … its`,`it's … it's`],`Its arm (belongs to it). It's stuck (it is stuck).`],
+ [2,`Which sentence is written correctly?`,0,[`The children's coats hung by the door.`,`The childrens' coats hung by the door.`,`The childrens coats hung by the door.`,`The children's coat's hung by the door.`],`Children is already plural, so ownership is children's. Coats is just a plural.`],
+ [2,`Which sentence is written correctly?`,0,[`Japan's capital is famous for its gardens.`,`Japans capital is famous for it's gardens.`,`Japan's capital is famous for it's gardens.`,`Japans' capital is famous for its gardens.`],`Japan's shows ownership. Its (no apostrophe) means belonging to it.`],
+ [2,`Which sentence is written correctly?`,0,[`Let's ask whose turn it is.`,`Lets ask who's turn it is.`,`Let's ask who's turn it is.`,`Lets' ask whose turn it is.`],`Let's = let us. Whose shows ownership. Who's would mean who is.`],
+ [2,`Which sentence is written correctly?`,0,[`The two teachers' classrooms are next to each other.`,`The two teacher's classrooms are next to each other.`,`The two teachers classroom's are next to each other.`,`The two teachers classrooms' are next to each other.`],`Two teachers own the rooms, so the apostrophe goes after the s. Classrooms is a plain plural.`],
+ [3,`Which sentence is written correctly?`,0,[`The men's team practices after the women's team.`,`The mens' team practices after the womens' team.`,`The mens team practices after the women's team.`,`The men's team practices after the womens team.`],`Men and women are already plural, so both take 's.`],
+ [3,`Which sentence is written correctly?`,0,[`The tacos are theirs, not ours.`,`The tacos are their's, not our's.`,`The tacos are theirs', not ours'.`,`The taco's are theirs, not ours.`],`Theirs, ours, yours and hers never take an apostrophe, and tacos is a plain plural.`]
+],
+p_semi:[
+ [2,`Which sentence is punctuated correctly?`,0,[`Bring these supplies: a notebook, a pencil, and an eraser.`,`Bring: these supplies a notebook, a pencil, and an eraser.`,`Bring these supplies; a notebook, a pencil, and an eraser.`,`Bring these supplies a notebook: a pencil, and an eraser.`],`A colon introduces the list after a complete thought.`],
+ [3,`Which sentence uses a semicolon correctly?`,0,[`The rain stopped; the game continued.`,`The rain stopped; and the game continued.`,`The rain; stopped the game continued.`,`Because the rain stopped; the game continued.`],`A semicolon joins two complete sentences with no joining word.`],
+ [3,`Which mark correctly joins these two sentences?`,`I have a big test tomorrow ___ I can't stay out late.`,[`a semicolon ( ; )`,`a comma ( , )`,`an apostrophe ( ' )`,`a hyphen ( - )`],`Two full sentences with no joining word need a semicolon. A comma alone would be a comma splice.`],
+ [3,`Which sentence uses a colon correctly?`,0,[`The kit has three tools: a hammer, a wrench, and a level.`,`The kit has: a hammer, a wrench, and a level.`,`The three tools are: a hammer, a wrench, and a level.`,`The kit: has a hammer, a wrench, and a level.`],`The words before a colon must be a complete sentence. "The kit has" and "The three tools are" are not finished.`],
+ [3,`Which sentence uses a colon correctly?`,0,[`She had one goal: to finish the race.`,`She had: one goal to finish the race.`,`She had one: goal to finish the race.`,`She: had one goal to finish the race.`],`"She had one goal" is a complete sentence, and the colon introduces what the goal is.`],
+ [3,`Which sentence is punctuated correctly?`,0,[`I wanted to go; however, I had too much homework.`,`I wanted to go, however I had too much homework.`,`I wanted to go however; I had too much homework.`,`I wanted to go; however I, had too much homework.`],`However can't join sentences with just a comma. Use a semicolon before it and a comma after it.`],
+ [3,`Which sentence uses a hyphen correctly?`,0,[`My sister is a well-known singer.`,`My sister is a well known-singer.`,`My sister-is a well known singer.`,`My sister is a-well known singer.`],`Well and known work together as one describing word before singer, so they are joined by a hyphen.`]
+],
+p_caps:[
+ [1,`Which mark belongs at the end?`,`Have you ever seen a shooting star`,[`?`,`.`,`!`,`,`],`It asks something, so it ends with a question mark.`],
+ [1,`Which sentence uses capital letters correctly?`,0,[`My aunt lives in Chicago, Illinois, near Lake Michigan.`,`My Aunt lives in chicago, Illinois, near Lake Michigan.`,`My aunt lives in Chicago, illinois, near lake Michigan.`,`My aunt lives in Chicago, Illinois, near lake michigan.`],`Names of specific places get capitals. Aunt by itself (my aunt) does not.`],
+ [1,`Which sentence invites Grandpa to dinner (and doesn't put him on the menu)?`,0,[`Let's eat, Grandpa!`,`Let's eat Grandpa!`,`Lets eat, Grandpa!`,`Let's, eat Grandpa!`],`The comma shows you are talking to Grandpa. Let's needs its apostrophe too.`],
+ [2,`Which sentence is punctuated correctly?`,0,[`Sam, could you hold the door?`,`Sam could, you hold the door?`,`Sam could you, hold the door?`,`Sam, could you hold the door.`],`A comma follows the name of the person you are speaking to, and a question ends with a question mark.`],
+ [2,`Which sentence uses capital letters correctly?`,0,[`My family celebrates Thanksgiving every November.`,`My family celebrates thanksgiving every November.`,`My Family celebrates Thanksgiving every november.`,`My family celebrates Thanksgiving every Fall.`],`Holidays and months are capitalized. Seasons are not.`],
+ [2,`Which sentence is written correctly?`,0,[`Ms. Patel teaches science and Spanish.`,`Ms. Patel teaches Science and Spanish.`,`ms. Patel teaches science and spanish.`,`Ms. patel teaches science and Spanish.`],`Languages are capitalized. Ordinary school subjects like science are not.`],
+ [2,`Which sentence is written correctly?`,0,[`We sang "Happy Birthday" to Uncle Ray.`,`We sang "happy birthday" to uncle Ray.`,`We sang Happy Birthday to Uncle ray.`,`we sang "Happy Birthday" to Uncle Ray.`],`Song titles go in quotation marks with capitals, and Uncle is capitalized when it is part of a name.`],
+ [3,`Which sentence uses capital letters correctly?`,0,[`I asked Mom if my uncle could come to dinner.`,`I asked mom if my Uncle could come to dinner.`,`I asked Mom if my Uncle could come to Dinner.`,`I asked mom if my uncle could come to dinner.`],`Mom is used as a name here, so it is capitalized. "My uncle" is not a name.`]
+],
+
+s_frag:[
+ [1,`Which is a complete sentence?`,0,[`The old lighthouse stood on the cliff.`,`Standing on the cliff near the sea.`,`Because the lighthouse was old.`,`The old lighthouse on the cliff.`],`It has a subject (lighthouse), a verb (stood), and a finished thought.`],
+ [1,`Which is a fragment (not a complete sentence)?`,0,[`When the bell finally rang.`,`The bell rang.`,`We ran outside.`,`Recess was short today.`],`When... leaves you hanging. What happened when the bell rang?`],
+ [2,`Which is a fragment?`,0,[`Running as fast as she could toward the finish line.`,`She ran toward the finish line.`,`Run!`,`The finish line was close.`],`There is no subject and no complete verb. "Run!" is a full command (the subject is you).`],
+ [2,`Which is a complete sentence?`,0,[`Stop.`,`Because I said so.`,`The tall girl with the red scarf.`,`Hoping for snow.`],`A one-word command is complete: the hidden subject is you.`],
+ [2,`Which is a fragment?`,0,[`Such as apples, pears, and plums.`,`I love fruit.`,`Apples are my favorite.`,`Pears ripen in autumn.`],`A list of examples has no subject and no verb of its own.`],
+ [3,`How should this fragment be fixed?`,`The explorer who crossed the desert alone.`,[`The explorer who crossed the desert alone became famous.`,`The explorer, who crossed the desert alone.`,`The explorer who crossed the desert, alone.`,`Who crossed the desert alone, the explorer.`],`The fragment never says what the explorer did. Adding "became famous" gives the subject a verb.`],
+ [3,`Which is a complete sentence?`,0,[`Although it was late, the lights were still on.`,`Although it was late and the lights were still on.`,`The lights that were still on although it was late.`,`Being late with the lights still on.`],`The "Although..." part is finished by a complete thought: the lights were still on.`]
+],
+s_runon:[
+ [1,`Which is a run-on sentence?`,0,[`I love soccer I play every weekend.`,`I love soccer, and I play every weekend.`,`I love soccer. I play every weekend.`,`Because I love soccer, I play every weekend.`],`Two full sentences are jammed together with nothing between them.`],
+ [2,`What is the best way to fix this run-on?`,`The storm knocked out the power we lit candles.`,[`The storm knocked out the power, so we lit candles.`,`The storm knocked out the power, we lit candles.`,`The storm knocked out the power so, we lit candles.`,`The storm knocked out. The power we lit candles.`],`Comma + so joins the two sentences. A comma alone isn't strong enough.`],
+ [2,`Which sentence has a comma splice (two sentences joined by only a comma)?`,0,[`The movie ended, everyone clapped.`,`When the movie ended, everyone clapped.`,`The movie ended, and everyone clapped.`,`The movie ended. Everyone clapped.`],`"The movie ended" and "everyone clapped" are both full sentences. A comma alone can't join them.`],
+ [2,`Which is a run-on sentence?`,0,[`It snowed all night school was canceled.`,`It snowed all night, so school was canceled.`,`Because it snowed all night, school was canceled.`,`It snowed all night. School was canceled.`],`"It snowed all night" and "school was canceled" run together with no punctuation or joining word.`],
+ [3,`Which sentence is NOT a run-on?`,0,[`The cat stretched, yawned, and went back to sleep.`,`The cat stretched it yawned.`,`The cat stretched, it went back to sleep.`,`The cat yawned then it slept the dog barked.`],`One subject (the cat) does three things in a list. That is one sentence, not a run-on.`],
+ [3,`What is the best way to fix this comma splice?`,`The museum was closed, we went to the park instead.`,[`The museum was closed, so we went to the park instead.`,`The museum was closed we went to the park instead.`,`The museum was closed, we went, to the park instead.`,`The museum, was closed we went to the park instead.`],`Adding so after the comma properly joins the two sentences.`],
+ [3,`Which sentence correctly fixes the run-on?`,`My brother loves chess he plays every day.`,[`My brother loves chess; he plays every day.`,`My brother loves chess, he plays every day.`,`My brother loves chess he, plays every day.`,`My brother loves, chess he plays every day.`],`A semicolon can join two closely related sentences. A comma alone cannot.`]
+],
+s_types:[
+ [2,`Which is a compound sentence (two complete thoughts joined together)?`,0,[`The sun set, and the fireflies came out.`,`The sun set behind the tall hills.`,`After the sun set.`,`The sun and the moon.`],`"The sun set" and "the fireflies came out" could each stand alone, and they are joined by comma + and.`],
+ [2,`Which sentence joins the ideas correctly?`,0,[`Although it was raining, we finished the game.`,`Although it was raining. We finished the game.`,`Although, it was raining we finished the game.`,`It was raining although, we finished the game.`],`The Although part can't stand alone, so it attaches to the main sentence with a comma.`],
+ [2,`Which group of words is an independent clause (a complete thought)?`,0,[`the engine sputtered`,`when the engine sputtered`,`because of the sputtering engine`,`sputtering and smoking`],`It has a subject (engine) and a verb (sputtered) and makes sense alone.`],
+ [3,`Which group of words is a dependent clause (it cannot stand alone)?`,0,[`although the bridge was closed`,`the bridge was closed`,`we took the ferry`,`the ferry left at noon`],`It has a subject and verb, but although makes it depend on another clause.`],
+ [3,`What kind of sentence is this?`,`When the whistle blew, the players ran onto the field.`,[`Complex`,`Simple`,`Compound`,`Fragment`],`One dependent clause (When the whistle blew) + one independent clause = complex.`],
+ [3,`What kind of sentence is this?`,`Maya and her brother built a huge sandcastle on the beach.`,[`Simple`,`Compound`,`Complex`,`Compound-complex`],`Two people share one verb (built). That is still just one clause, so it is simple.`],
+ [3,`What kind of sentence is this?`,`I wanted pizza, but my sister wanted tacos.`,[`Compound`,`Simple`,`Complex`,`Fragment`],`Two independent clauses joined by comma + but = compound.`],
+ [3,`Which is a complex sentence?`,0,[`We stayed inside because the wind was howling.`,`We stayed inside, and the wind howled.`,`We stayed inside all afternoon.`,`The howling wind and the pouring rain.`],`"Because the wind was howling" is a dependent clause attached to an independent one.`],
+ [3,`What kind of sentence is this?`,`Although the test was hard, Jo finished early, and she checked her work.`,[`Compound-complex`,`Simple`,`Compound`,`Complex`],`One dependent clause (Although...) plus two independent clauses joined by and.`]
+],
+s_combine:[
+ [1,`Which sentence best combines these three?`,`Nora found a shell. The shell was shiny. She found it on the beach.`,[`Nora found a shiny shell on the beach.`,`Nora found a shell, it was shiny, on the beach.`,`Nora found a shell shiny on the beach she found it.`,`On the beach a shell, Nora found shiny.`],`It keeps every idea and drops the repeated words.`],
+ [1,0,`I studied hard, ___ I felt ready for the quiz.`,[`so`,`but`,`or`,`nor`],`Feeling ready is the result of studying. So shows a result.`],
+ [1,0,`We could walk to the park, ___ we could ride our bikes.`,[`or`,`so`,`for`,`nor`],`These are two choices, and or shows a choice.`],
+ [2,0,`___ the trail was muddy, we finished the hike.`,[`Although`,`Because`,`So`,`Unless`],`Finishing in spite of the mud is a contrast, and although shows contrast.`],
+ [2,0,`We canceled the picnic ___ a thunderstorm was coming.`,[`because`,`although`,`but`,`unless`],`The storm is the reason for canceling. Because gives a reason.`],
+ [2,`Which sentence best combines these two?`,`Ben plays the trumpet. Ben plays the drums.`,[`Ben plays the trumpet and the drums.`,`Ben plays the trumpet, Ben plays the drums.`,`Ben plays the trumpet and Ben the drums plays.`,`The trumpet and the drums play Ben.`],`It says Ben plays both, without repeating "Ben plays."`],
+ [3,`Which sentence best combines these two?`,`The scientist was tired. She kept working.`,[`Although the scientist was tired, she kept working.`,`The scientist was tired, she kept working.`,`The scientist was tired because she kept working.`,`The scientist was tired or she kept working.`],`Although shows the contrast between being tired and still working.`],
+ [3,`Which sentence says it most clearly, without extra words?`,0,[`At noon the puppy fell asleep.`,`At 12 noon in the middle of the day, the puppy fell asleep and slept.`,`The puppy, who was a puppy, fell asleep at noon in the daytime.`,`It was at noon that the puppy was falling asleep at that time.`],`It gives every fact once. The others repeat ideas (noon / middle of the day, fell asleep / slept).`],
+ [3,`Which sentence has no repeated or unnecessary words?`,0,[`The twins arrived at 7 a.m.`,`The two twins arrived at 7 a.m. in the morning.`,`The twins arrived at 7 a.m. in the morning.`,`The two twins both arrived at 7 a.m.`],`Twins already means two, and a.m. already means morning.`]
+],
+s_parallel:[
+ [2,0,`On weekends I like swimming, reading, and ___.`,[`drawing`,`to draw`,`I draw`,`draws`],`Swimming, reading, drawing. Every item in the list has the same -ing form.`],
+ [2,0,`My goals are to read more, to practice piano, and ___.`,[`to learn Spanish`,`learning Spanish`,`I learn Spanish`,`Spanish lessons`],`To read, to practice, to learn. Each item starts the same way.`],
+ [2,0,`The puppy ran across the yard, jumped over the hose, and ___ into the pool.`,[`splashed`,`splashing`,`to splash`,`was splash`],`Ran, jumped, splashed. All three verbs are in the same past form.`],
+ [3,`Which sentence has parallel structure?`,0,[`The coach told us to stretch, to hydrate, and to rest.`,`The coach told us to stretch, hydrating, and that we should rest.`,`The coach told us stretching, to hydrate, and rest.`,`The coach told us to stretch, to hydrate, and resting.`],`All three items use the same "to + verb" form.`],
+ [3,0,`The new student was friendly, funny, and ___.`,[`generous`,`had generosity`,`a generous person`,`acted generously`],`Friendly and funny are single adjectives, so the third item should be one too.`],
+ [3,`Which sentence is NOT parallel?`,0,[`She likes to hike, swimming, and to ride bikes.`,`She likes hiking, swimming, and biking.`,`She likes to hike, to swim, and to bike.`,`She likes to hike, swim, and bike.`],`It mixes "to hike" with "swimming." The items don't match.`],
+ [3,`Which sentence is written correctly?`,0,[`He is good at both drawing and painting.`,`He is good at both drawing and to paint.`,`He is good at both to draw and painting.`,`He is good at both draws and painting.`],`The two things joined by both...and must be in the same form: drawing and painting.`]
+],
+s_modifier:[
+ [2,`Which sentence clearly says the BOY was wearing the cape?`,0,[`Wearing a red cape, the boy chased the dog.`,`The boy chased the dog wearing a red cape.`,`Wearing a red cape, the dog was chased by the boy.`,`The dog wearing a red cape was chased by the boy.`],`The describing phrase sits right next to the boy.`],
+ [2,`Which sentence clearly says the GIRL was wearing the blue hat?`,0,[`The girl in the blue hat waved to me.`,`The girl waved to me in the blue hat.`,`In the blue hat, I was waved to by the girl.`,`The girl waved in the blue hat to me.`],`"In the blue hat" sits right after the girl, so it clearly describes her.`],
+ [3,`Which sentence is written correctly?`,0,[`Walking to school, I saw a rainbow.`,`Walking to school, a rainbow appeared.`,`Walking to school, the rainbow was seen.`,`A rainbow, walking to school, appeared.`],`The person walking must come right after the comma. A rainbow can't walk to school.`],
+ [3,`Which sentence has a misplaced modifier?`,0,[`We saw a deer driving to the lake.`,`Driving to the lake, we saw a deer.`,`We saw a deer while we were driving to the lake.`,`While driving to the lake, we saw a deer.`],`It sounds as if the deer was driving. The phrase should sit next to "we."`],
+ [3,`Which sentence clearly says the SANDWICH was covered in mustard?`,0,[`Lena ate a sandwich covered in mustard.`,`Covered in mustard, Lena ate a sandwich.`,`Lena, covered in mustard, ate a sandwich.`,`Lena ate, covered in mustard, a sandwich.`],`"Covered in mustard" comes right after sandwich, the thing it describes.`],
+ [3,`What is wrong with this sentence?`,`After finishing the test, the bell rang.`,[`It sounds like the bell finished the test.`,`It is a run-on sentence.`,`It is missing a comma.`,`Nothing is wrong.`],`The opening phrase has to describe the subject after the comma, and the bell didn't take the test. This is a dangling modifier.`],
+ [3,`Which sentence is written correctly?`,0,[`To win the race, you must train every day.`,`To win the race, training must happen every day.`,`To win the race, every day must be trained.`,`To win the race, the training was daily.`],`The one who wants to win (you) comes right after the opening phrase.`]
+],
+s_voice:[
+ [2,`Choose the sentence written in the active voice.`,0,[`A raccoon knocked over our trash cans.`,`Our trash cans were knocked over by a raccoon.`,`The trash cans have been knocked over.`,`The trash might get knocked over tonight.`],`The raccoon (the subject) does the knocking. In the others, the trash cans only receive the action.`],
+ [2,`Choose the sentence written in the passive voice.`,0,[`The trophy was won by the youngest swimmer.`,`The youngest swimmer won the trophy.`,`The swimmer has won three trophies.`,`Winning the trophy thrilled the swimmer.`],`The trophy didn't do anything. It was won BY someone.`],
+ [3,`Choose the sentence written in the active voice.`,0,[`The chef is preparing a special dessert.`,`A special dessert is being prepared.`,`The dessert was prepared by the chef.`,`Dessert will be served at eight.`],`The chef does the preparing. A helping verb like "is" doesn't make it passive.`],
+ [3,`Choose the sentence written in the active voice.`,0,[`Someone left a mysterious package on the porch.`,`A mysterious package was left on the porch.`,`The package had been wrapped in gold paper.`,`The porch light was switched off.`],`Someone is the subject and does the leaving, even though we don't know who it is.`],
+ [3,`Which sentence changes this to the active voice?`,`The cake was eaten by the twins.`,[`The twins ate the cake.`,`The cake had been eaten.`,`The cake was being eaten by the twins.`,`Eaten by the twins was the cake.`],`Make the doers (the twins) the subject: the twins ate the cake.`],
+ [3,`Which sentence is in the passive voice?`,0,[`The bridge was built in 1883.`,`Workers built the bridge in 1883.`,`The bridge crosses the river.`,`The bridge has stood since 1883.`],`The bridge didn't build anything. It received the action (was built).`]
+],
+
+u_case:[
+ [1,0,`___ and I built a fort in the yard.`,[`She`,`Her`,`Hers`,`Herself`],`Drop "and I": She built a fort. Not "Her built a fort."`],
+ [2,0,`The coach gave medals to Sam and ___.`,[`me`,`I`,`myself`,`mine`],`Drop "Sam and": The coach gave medals to me.`],
+ [2,0,`Dad drove Lily and ___ to practice.`,[`me`,`I`,`myself`,`we`],`Drop "Lily and": Dad drove me to practice.`],
+ [2,0,`Between you and ___, I think the red team will win.`,[`me`,`I`,`myself`,`mine`],`After a preposition like between, use me (never "between you and I").`],
+ [3,0,`___ wrote this beautiful poem?`,[`Who`,`Whom`,`Whose`,`Who's`],`Answer it: SHE wrote it. She matches who.`],
+ [3,0,`To ___ should I give the tickets?`,[`whom`,`who`,`whose`,`who's`],`Answer it: give them to HIM. Him matches whom.`],
+ [3,0,`I baked the entire cake ___.`,[`myself`,`me`,`I`,`mine`],`Myself adds emphasis and works because "I" is already the subject.`],
+ [3,`Which sentence is written correctly?`,0,[`Please give the forms to Ms. Diaz or me.`,`Please give the forms to Ms. Diaz or myself.`,`Please give the forms to Ms. Diaz or I.`,`Please give the forms to myself or Ms. Diaz.`],`Drop "Ms. Diaz or": give the forms to me. Myself only works when I is already in the sentence.`],
+ [3,0,`___ girls won the relay by two full seconds.`,[`We`,`Us`,`Our`,`Ours`],`Drop "girls": We won the relay.`],
+ [3,0,`The mayor ___ cut the ribbon at the new library.`,[`herself`,`her`,`she`,`hers`],`Herself emphasizes that the mayor did it personally.`]
+],
+u_vague:[
+ [3,`Which sentence has an unclear pronoun?`,0,[`When Ana called Rosa, she was upset.`,`Ana was upset when she called Rosa.`,`Rosa was upset when Ana called.`,`Ana called Rosa, who was upset.`],`"She" could mean Ana or Rosa. The reader can't tell.`],
+ [3,`Which sentence is clearest?`,0,[`Dad told Uncle Joe that Uncle Joe's car had a flat tire.`,`Dad told Uncle Joe that his car had a flat tire.`,`Dad told Uncle Joe that he had a flat tire on it.`,`He told him that his car had a flat tire.`],`Naming the owner removes the doubt. "His car" could be Dad's or Uncle Joe's.`],
+ [3,`What is unclear in this sentence?`,`Take the lid off the jar and wash it.`,[`"It" could mean the lid or the jar.`,`The sentence is a fragment.`,`The verb tense changes.`,`Nothing is unclear.`],`A pronoun has to point to exactly one noun, and here there are two choices.`],
+ [3,`Which sentence fixes the unclear pronoun?`,`In the article, they say that bees are disappearing.`,[`The article says that bees are disappearing.`,`In the article, it says that they are disappearing.`,`They say in it that bees are disappearing.`,`In the article, they are saying bees are disappearing.`],`"They" doesn't refer to anyone named. Making the article the subject fixes it.`],
+ [3,`Why is this sentence unclear?`,`Sara put the vase on the table, and it broke.`,[`We can't tell whether the vase or the table broke.`,`The verbs are in different tenses.`,`It has a misplaced comma.`,`The subject and verb don't agree.`],`"It" could point to the vase or the table.`],
+ [3,`Which sentence has a clear pronoun?`,0,[`After Mia scored twice, the coach praised her.`,`Mia told Jen that she had won.`,`When the bat hit the window, it cracked.`,`They say it will rain tomorrow.`],`"Her" can only be Mia. In the others, the pronoun could point to two things or to nobody named.`]
+],
+u_tense:[
+ [1,0,`Yesterday we walked to the pond and ___ the ducks.`,[`fed`,`feed`,`feeds`,`will feed`],`Walked is past tense, so the next verb stays in the past: fed.`],
+ [1,0,`I ___ my bike to school yesterday.`,[`rode`,`ridden`,`rided`,`ride`],`The past of ride is rode. Ridden needs a helper like have.`],
+ [2,0,`She had already ___ her poem when the bell rang.`,[`written`,`wrote`,`writed`,`write`],`After had, use written.`],
+ [2,0,`The bell has already ___.`,[`rung`,`rang`,`ringed`,`ring`],`After has, use rung. (Today it rings, yesterday it rang, it has rung.)`],
+ [2,0,`She ___ her water bottle on the bus yesterday.`,[`left`,`leaved`,`leaves`,`has leave`],`The past of leave is left.`],
+ [2,0,`The lake has ___ solid.`,[`frozen`,`froze`,`freezed`,`freeze`],`After has, use frozen.`],
+ [2,0,`Next June, my sister ___ from college.`,[`will graduate`,`graduated`,`has graduated`,`had graduated`],`Next June is in the future, so the verb is will graduate.`],
+ [3,0,`By the time we arrived, the movie ___.`,[`had started`,`has started`,`starts`,`will start`],`The movie started BEFORE another past event (we arrived), so use had started.`],
+ [3,`Which sentence has an incorrect shift in tense?`,0,[`Lia opened the door and sees a huge box.`,`Lia opened the door and saw a huge box.`,`Lia opens the door and sees a huge box.`,`Lia will open the door and see a huge box.`],`It starts in the past (opened) and jumps to the present (sees).`],
+ [3,0,`I ___ in this town since I was three.`,[`have lived`,`live`,`am living`,`had live`],`Something that started in the past and is still true uses have + past form.`],
+ [3,0,`We had ___ halfway across before the rain began.`,[`swum`,`swam`,`swimmed`,`swim`],`After had, use swum. (Today I swim, yesterday I swam, I have swum.)`],
+ [3,0,`If I ___ taller, I could reach the top shelf.`,[`were`,`was`,`am`,`be`],`For something imagined or not true, use were: "If I were..."`]
+],
+u_confused:[
+ [1,0,`___ putting ___ boots over ___ by the door.`,[`They're … their … there`,`Their … they're … there`,`There … their … they're`,`They're … there … their`],`They are putting / boots that belong to them / in that place.`],
+ [1,0,`It is ___ cold ___ swim today.`,[`too … to`,`to … too`,`two … to`,`too … two`],`Too means more than enough. To goes with the verb swim.`],
+ [1,0,`My brother is taller ___ I am.`,[`than`,`then`,`that`,`them`],`Than compares. Then is about time.`],
+ [1,0,`___ jacket is this?`,[`Whose`,`Who's`,`Whos`,`Who`],`Whose shows ownership. Who's means who is.`],
+ [2,0,`I ___ finished sooner if I had started earlier.`,[`could have`,`could of`,`could has`,`coulda of`],`It sounds like "could of" when we talk, but it is always could have.`],
+ [2,0,`Everyone ___ Marco finished the puzzle.`,[`except`,`accept`,`expect`,`excerpt`],`Except means "but not." Accept means to receive.`],
+ [2,0,`Don't ___ your ticket!`,[`lose`,`loose`,`loss`,`lost`],`Lose means to misplace. Loose means not tight.`],
+ [2,0,`Our school's ___ greets us at the door every morning.`,[`principal`,`principle`,`principel`,`princepal`],`The principal is a person (your "pal"). A principle is a rule or belief.`],
+ [2,0,`I can't decide ___ to wear boots or sneakers.`,[`whether`,`weather`,`wether`,`whither`],`Whether introduces a choice. Weather is rain and sun.`],
+ [3,0,`The loud music will ___ my concentration.`,[`affect`,`effect`,`affection`,`effective`],`Affect is the action (a verb): the music will affect me.`],
+ [3,0,`The new rule had a big ___ on recess.`,[`effect`,`affect`,`affective`,`effecting`],`Effect is the result (a noun): a big effect.`],
+ [3,0,`There are ___ students in band this year than last year.`,[`fewer`,`less`,`lesser`,`least`],`Use fewer for things you can count (students). Use less for amounts (less water).`],
+ [3,0,`I need to ___ down for a few minutes.`,[`lie`,`lay`,`laid`,`lain`],`Lie means to rest. Lay needs an object: lay the book down.`],
+ [3,0,`We walked ___ the library on our way home.`,[`past`,`passed`,`pasted`,`pass`],`Past shows position. Passed is the verb: we passed the library.`]
+],
+u_compare:[
+ [1,0,`Our choir sang really ___ tonight.`,[`well`,`good`,`gooder`,`goodly`],`Well describes how they sang (an action).`],
+ [1,0,`Of the two puppies, the brown one is ___.`,[`smaller`,`smallest`,`more small`,`most small`],`Comparing two things uses -er.`],
+ [1,0,`That was the ___ movie I have ever seen.`,[`funniest`,`funnier`,`most funniest`,`more funny`],`Comparing it with every movie you've seen uses -est. Never add most to an -est word.`],
+ [1,`Which sentence is correct?`,0,[`I don't have any homework.`,`I don't have no homework.`,`I haven't got no homework.`,`I don't got none homework.`],`Don't is already negative. Adding no makes a double negative.`],
+ [1,0,`The turtle moved ___ across the road.`,[`slowly`,`slow`,`slower than`,`slowest`],`Slowly tells how it moved. Words that describe actions often end in -ly.`],
+ [2,0,`This puzzle is ___ than the last one.`,[`more difficult`,`difficulter`,`most difficult`,`more difficulter`],`Long adjectives compare with more, not -er.`],
+ [2,0,`Of all the runners, Priya is the ___.`,[`fastest`,`faster`,`most fast`,`more fast`],`Comparing three or more uses -est.`],
+ [2,0,`She did ___ on the test than she expected.`,[`better`,`gooder`,`more good`,`best`],`Good and well become better when comparing two things.`],
+ [2,0,`He plays the violin ___.`,[`beautifully`,`beautiful`,`more beautiful`,`beauty`],`How he plays is an action, so it needs an adverb: beautifully.`],
+ [3,0,`The soup tastes ___.`,[`delicious`,`deliciously`,`more deliciously`,`deliciousness`],`After a linking verb like tastes, describe the soup with an adjective.`],
+ [3,0,`I feel ___ about forgetting your birthday.`,[`bad`,`badly`,`baddest`,`more badly`],`After feel, use the adjective bad. It describes you, not the action of feeling.`],
+ [3,`Which sentence is written correctly?`,0,[`We could hardly see the stage.`,`We couldn't hardly see the stage.`,`We couldn't see the stage none.`,`We could not hardly see nothing.`],`Hardly is already negative, so pairing it with n't makes a double negative.`]
+],
+
+t_pos:[
+ [1,`Which word is a noun?`,`The brave firefighter climbed quickly.`,[`firefighter`,`brave`,`climbed`,`quickly`],`A noun names a person, place or thing. Firefighter is a person.`],
+ [1,`What is the verb in this sentence?`,`My grandmother bakes bread every Sunday.`,[`bakes`,`grandmother`,`bread`,`Sunday`],`Bakes is the action.`],
+ [1,`In this sentence, what part of speech is "quickly"?`,`The clever fox quickly escaped.`,[`An adverb`,`An adjective`,`A noun`,`A verb`],`Quickly tells how the fox escaped, so it describes the verb.`],
+ [2,`Select the preposition.`,`The oldest lighthouse on the island still guides ships safely.`,[`on`,`oldest`,`still`,`guides`],`On shows where the lighthouse is. Oldest is an adjective, still is an adverb, guides is the verb.`],
+ [2,`Select the preposition.`,`A noisy flock flew over the frozen lake.`,[`over`,`noisy`,`flew`,`frozen`],`Over shows where the flock flew. Noisy and frozen are adjectives.`],
+ [2,`Select the preposition.`,`During the storm, our dog hid quietly.`,[`During`,`quietly`,`hid`,`our`],`During shows when it happened. Prepositions can come first in a sentence.`],
+ [2,`Select the article.`,`Maria quietly opened an envelope from her grandmother.`,[`an`,`from`,`her`,`quietly`],`The only articles are a, an and the. From is a preposition and her is a pronoun.`],
+ [2,`Which list contains only conjunctions?`,0,[`and, but, or`,`in, on, under`,`a, an, the`,`he, she, they`],`Conjunctions join words or sentences. The others are prepositions, articles and pronouns.`],
+ [2,`Which list contains only pronouns?`,0,[`she, them, it`,`the, an, a`,`with, from, near`,`quick, tall, green`],`Pronouns stand in for nouns. The others are articles, prepositions and adjectives.`],
+ [2,`Which list contains only adjectives?`,0,[`gloomy, enormous, purple`,`slowly, often, very`,`river, courage, Brooklyn`,`whisper, climb, become`],`Adjectives describe nouns. The others are adverbs, nouns and verbs.`],
+ [2,`Which word is the adverb?`,`The exhausted hikers finally reached the rocky summit.`,[`finally`,`exhausted`,`rocky`,`reached`],`Finally tells when they reached it. Exhausted and rocky describe nouns.`],
+ [2,`Which word is an interjection?`,`Wow, that comet is enormous!`,[`Wow`,`comet`,`enormous`,`is`],`An interjection is a burst of feeling that stands apart from the rest of the sentence.`],
+ [3,`Which list contains only prepositions?`,0,[`beneath, across, toward`,`and, or, but`,`quickly, never, soon`,`this, those, an`],`Prepositions show position or direction. The others are conjunctions, adverbs and determiners.`],
+ [3,`What part of speech is "light" in this sentence?`,`Please light the candles.`,[`Verb`,`Noun`,`Adjective`,`Adverb`],`Here light is something you do. The job a word does in the sentence decides its part of speech.`],
+ [3,`What part of speech is "fast" in this sentence?`,`The fast runner finished first.`,[`Adjective`,`Adverb`,`Noun`,`Verb`],`Fast describes the runner (a noun), so here it is an adjective.`],
+ [3,`What part of speech is "fast" in this sentence?`,`She runs fast.`,[`Adverb`,`Adjective`,`Noun`,`Verb`],`Fast tells how she runs (an action), so here it is an adverb.`]
+],
+t_kinds:[
+ [1,`Which word is a proper noun?`,0,[`Brooklyn`,`city`,`bridge`,`river`],`A proper noun names one specific place or person and gets a capital letter.`],
+ [1,`Which plural is spelled correctly?`,0,[`geese`,`gooses`,`geeses`,`goose's`],`Goose has an irregular plural: geese.`],
+ [2,`Which word is an abstract noun (an idea you can't touch)?`,0,[`courage`,`castle`,`puppy`,`sandwich`],`You can't see or touch courage. It names an idea.`],
+ [2,`Which word is a collective noun?`,0,[`flock`,`feather`,`birds`,`flying`],`A collective noun names a group as one thing: flock, team, herd.`],
+ [2,`Which word is a possessive pronoun?`,0,[`theirs`,`them`,`they`,`they're`],`Theirs shows ownership. They're is a contraction of they are.`],
+ [3,`Which sentence contains a linking verb?`,0,[`The soup smells delicious.`,`The chef smells the soup.`,`The dog chased the ball.`,`Mia painted the fence.`],`Here smells links soup to a description (delicious). The soup isn't sniffing anything.`],
+ [3,`Which word is the helping verb?`,`The band has practiced all week.`,[`has`,`practiced`,`band`,`all`],`Has helps the main verb, practiced.`],
+ [3,`In which sentence is "grew" a linking verb?`,0,[`The sky grew dark.`,`Farmers grew corn.`,`She grew tomatoes on the roof.`,`We grew sunflowers last year.`],`Grew links the sky to dark (a description). In the others, someone grows something.`],
+ [3,`Which sentence contains an action verb?`,0,[`The goalie blocked the shot.`,`The goalie is tall.`,`The goalie seems nervous.`,`The goalie was the captain.`],`Blocked is something the goalie does. Is, seems and was are linking verbs.`]
+],
+t_parts:[
+ [1,`What is the simple subject of this sentence?`,`The tiny kitten under the porch meowed loudly.`,[`kitten`,`porch`,`tiny`,`meowed`],`The kitten is who the sentence is about. Porch only tells where.`],
+ [2,`What is the complete subject?`,`The old wooden bridge creaked in the wind.`,[`The old wooden bridge`,`bridge`,`creaked in the wind`,`the wind`],`The complete subject is the main noun plus all the words that describe it.`],
+ [2,`What is the simple predicate (the verb)?`,`My cousins from Texas visited us in July.`,[`visited`,`cousins`,`Texas`,`July`],`Visited is what the cousins did.`],
+ [2,`Which words make up a prepositional phrase?`,`The cat slept under the warm blanket.`,[`under the warm blanket`,`The cat slept`,`slept under`,`the warm`],`It starts with a preposition (under) and ends with a noun (blanket).`],
+ [3,`What is the direct object?`,`Marco kicked the ball over the fence.`,[`ball`,`Marco`,`kicked`,`fence`],`Ask "kicked what?" The ball receives the action.`],
+ [3,`What is the indirect object?`,`Grandma mailed Lucy a postcard.`,[`Lucy`,`Grandma`,`postcard`,`mailed`],`Mailed what? A postcard (direct object). To whom? Lucy (indirect object).`],
+ [3,`Which words are the appositive?`,`Our neighbor, a retired pilot, tells great stories.`,[`a retired pilot`,`Our neighbor`,`tells great stories`,`great stories`],`An appositive renames the noun right before it and sits between commas.`],
+ [3,`Which word describes the subject?`,`After the race, the runners were exhausted.`,[`exhausted`,`race`,`After`,`were`],`Exhausted follows the linking verb were and describes the runners.`],
+ [3,`What is the subject of this sentence?`,`Across the field raced two foxes.`,[`foxes`,`field`,`raced`,`Across`],`Flip it: two foxes raced across the field.`],
+ [3,`What is the subject of this command?`,`Close the window.`,[`You (it is understood)`,`window`,`Close`,`There is no subject`],`In a command the subject is always the hidden "you."`]
+],
+t_conj:[
+ [2,`Which word is a coordinating conjunction?`,0,[`but`,`because`,`although`,`when`],`The coordinating conjunctions are for, and, nor, but, or, yet, so.`],
+ [2,`Which word is the conjunction?`,`We can swim or kayak at the lake.`,[`or`,`can`,`at`,`We`],`Or joins the two choices, swim and kayak.`],
+ [2,`Which sentence uses a conjunction to show contrast?`,0,[`I was tired, but I kept running.`,`I was tired, so I rested.`,`I was tired, and I was hungry.`,`I rested because I was tired.`],`But shows that the second idea goes against the first.`],
+ [3,`Which word is a subordinating conjunction?`,0,[`although`,`and`,`or`,`but`],`Although starts a dependent clause. And, or and but are coordinating conjunctions.`],
+ [3,0,`Either we leave now ___ we miss the ferry.`,[`or`,`nor`,`and`,`but`],`Either always pairs with or.`],
+ [3,0,`Neither the hat ___ the gloves fit me.`,[`nor`,`or`,`and`,`but`],`Neither always pairs with nor.`],
+ [3,0,`Both the map ___ the compass were missing.`,[`and`,`or`,`nor`,`but`],`Both always pairs with and.`],
+ [3,0,`Not only did she sing, ___ she also danced.`,[`but`,`and`,`or`,`nor`],`The pair is not only...but also.`]
+],
+t_words:[
+ [1,`The words ancient and old are`,0,[`synonyms`,`antonyms`,`homophones`,`homographs`],`They mean nearly the same thing.`],
+ [1,`Which word is an antonym of "ancient"?`,0,[`modern`,`old`,`antique`,`dusty`],`An antonym is an opposite. Modern is the opposite of ancient.`],
+ [2,`The words flour and flower are`,0,[`homophones`,`synonyms`,`antonyms`,`homographs`],`They sound the same but have different spellings and meanings. Phone = sound.`],
+ [2,`Which pair of words are homophones?`,0,[`principal, principle`,`happy, joyful`,`arrive, depart`,`tear (rip), tear (cry)`],`Principal and principle sound alike but are spelled differently. Tear / tear are homographs.`],
+ [2,`Which pair of words are homophones?`,0,[`allowed, aloud`,`big, large`,`hot, cold`,`lead (metal), lead (to guide)`],`Allowed and aloud sound the same but are spelled differently.`],
+ [2,`Which pair of words are antonyms?`,0,[`generous, stingy`,`tiny, small`,`their, there`,`bass (fish), bass (drum)`],`Generous and stingy are opposites.`],
+ [3,`In these two sentences, the word "wind" is an example of`,`The wind howled all night. Please wind the old clock.`,[`homographs`,`homophones`,`synonyms`,`antonyms`],`Same spelling, different sound and meaning. Graph = writing.`],
+ [3,`In these two sentences, the word "bow" is an example of`,`She tied a bow. Take a bow after the show.`,[`homographs`,`homophones`,`synonyms`,`antonyms`],`Spelled the same, but different in meaning and sound.`],
+ [3,`Words that are spelled the same but have different meanings are called`,0,[`homographs`,`homophones`,`synonyms`,`antonyms`],`Homo = same, graph = writing. Homophones are the ones that SOUND the same.`],
+ [3,`Which word is a synonym for "reluctant"?`,0,[`unwilling`,`eager`,`cheerful`,`certain`],`Reluctant means not wanting to do something. Eager is its antonym.`]
+],
+t_kindsent:[
+ [1,`What kind of sentence is this?`,`Please close the door quietly.`,[`A command`,`A question`,`An exclamation`,`A statement`],`It tells someone to do something. The hidden subject is you.`],
+ [2,`What kind of sentence is this?`,`The Hudson River flows past Manhattan.`,[`Declarative (a statement)`,`Interrogative (a question)`,`Imperative (a command)`,`Exclamatory`],`It states a fact and ends with a period.`],
+ [2,`What kind of sentence is this?`,`Did you remember your library book?`,[`Interrogative (a question)`,`Declarative (a statement)`,`Imperative (a command)`,`Exclamatory`],`It asks something. Think "interrogate."`],
+ [2,`What kind of sentence is this?`,`What an incredible goal that was!`,[`Exclamatory`,`Interrogative (a question)`,`Imperative (a command)`,`Declarative (a statement)`],`It shows strong feeling and ends with an exclamation point. It starts with what, but it isn't asking anything.`],
+ [3,`What kind of sentence is this?`,`Hand me that wrench.`,[`Imperative (a command)`,`Declarative (a statement)`,`Interrogative (a question)`,`Exclamatory`],`It gives an order. The hidden subject is you.`],
+ [3,`Which sentence is imperative?`,0,[`Stir the batter slowly.`,`The batter is too thick.`,`Is the batter ready?`,`How thick the batter is!`],`It tells someone what to do.`],
+ [3,`Which sentence is declarative?`,0,[`I wonder whether it will snow.`,`Will it snow tonight?`,`Look at all that snow!`,`Shovel the walk, please.`],`It makes a statement about wondering. It talks about a question without asking one.`]
+]
+};
+
+
+const LEGS = {
+  agree:{n:1,title:"Agreement",sub:"Subjects, verbs and pronouns that match"},
+  punct:{n:2,title:"Punctuation",sub:"Commas, quotes, apostrophes, semicolons"},
+  struct:{n:3,title:"Sentence Building",sub:"Fragments, run-ons, clauses, modifiers"},
+  usage:{n:4,title:"Usage & Tricky Words",sub:"Pronouns, verb tenses and mix-ups"},
+  terms:{n:5,title:"Grammar Terms",sub:"Parts of speech and sentence parts"}
+};
+const ORDER = ["agree","punct","struct","usage","terms"];
+const DEFAULT_Q = "Which choice correctly completes the sentence?";
+const DNAME = ["","Calm water","Swift current","Rapids"];
+const DPTS = [0,10,15,20];
+const CHEERS = ["Full steam ahead!","Smooth sailing!","Right on course!","Nice piloting!","Mark twain! Safe water!"];
+const OOPS = ["Sandbar! Back up a little.","Rough water. Here's why:","Not quite. Check the chart:"];
+const KEY = "riverrun-v2";
+
+function hash(s){ let h = 5381; for (let i=0;i<s.length;i++) h = ((h<<5)+h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+const QS = [], BY = {}, LEGSK = {};
+Object.keys(SK).forEach(k => { BY[k] = []; (LEGSK[SK[k].leg] = LEGSK[SK[k].leg] || []).push(k); });
+Object.keys(BANK).forEach(k => BANK[k].forEach(r => {
+  const q = {k, d:r[0], q:r[1] || DEFAULT_Q, s:r[2] || "", o:r[3], w:r[4]};
+  q.id = k + ":" + hash(q.q + "|" + q.s + "|" + q.o[0]);
+  QS.push(q); BY[k].push(q);
+}));
+const ALLSK = ORDER.reduce((a,l) => a.concat(LEGSK[l]), []);
+
+/* ---------- saved progress ---------- */
+let P = {v:2, sk:{}, q:{}, runs:0, best:{}};
+try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o && o.v === 2) P = Object.assign(P, o); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch(e) {} };
+const FRESH = () => ({l:2, m:.5, n:0, r:0});
+const peek = k => P.sk[k] || FRESH();
+const skill = k => P.sk[k] || (P.sk[k] = FRESH());
+const qrec = id => P.q[id] || (P.q[id] = {n:0, ok:0, last:-9});
+const lvlOf = l => l < 1.5 ? 1 : l < 2.6 ? 2 : 3;
+const mastered = s => s.n >= 4 && s.m >= .8 && s.l >= 2.6;
+
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+function show(id){ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id===id)); window.scrollTo(0,0); }
+function starHTML(n){ let h=""; for(let i=1;i<=3;i++) h += i<=n ? "★" : '<span class="off">★</span>'; return h; }
+
+/* ---------- home ---------- */
+function weakest(n){
+  return ALLSK.filter(k => P.sk[k] && P.sk[k].n >= 2 && !mastered(P.sk[k]))
+    .sort((a,b) => (P.sk[a].m + P.sk[a].l/10) - (P.sk[b].m + P.sk[b].l/10)).slice(0,n);
+}
+function legCard(box, key, num, title, sub, cls, meterPct){
+  const b = el("button", "leg" + (cls ? " "+cls : ""));
+  b.appendChild(el("span","num",num));
+  const mid = el("span","mid"); mid.appendChild(el("span","t",title)); mid.appendChild(el("span","sub",sub));
+  if (meterPct != null) { const m = el("span","meter"); const i = el("i"); i.style.width = meterPct + "%"; m.appendChild(i); mid.appendChild(m); m.style.display = "block"; }
+  b.appendChild(mid);
+  const st = el("span","stars"); st.innerHTML = starHTML((P.best[key]||{}).stars||0); b.appendChild(st);
+  b.onclick = () => start(key); box.appendChild(b);
+}
+function renderHome(){
+  const sm = $("smart"); sm.innerHTML = "";
+  const w = weakest(2);
+  const sub = w.length ? "Today's focus: " + w.map(k => SK[k].name).join(" + ") : "12 questions picked for you, a mix to find your level";
+  legCard(sm, "smart", "⚓", "Smart Voyage", sub, "voyage");
+  const box = $("legs"); box.innerHTML = "";
+  ORDER.forEach(l => {
+    const ks = LEGSK[l], done = ks.filter(k => P.sk[k] && mastered(P.sk[k])).length;
+    legCard(box, l, LEGS[l].n, LEGS[l].title, LEGS[l].sub, "", Math.round(done / ks.length * 100));
+  });
+  const seen = Object.keys(P.q).length;
+  $("homenote").textContent = QS.length + " questions across " + ALLSK.length + " skills. " + (seen ? "You have tried " + seen + " so far." : "Get one wrong and a similar one comes back soon.");
+}
+
+/* ---------- adaptive engine ---------- */
+let S = null;
+function start(mode){
+  P.runs++;
+  S = { mode, skills: mode === "smart" ? ALLSK : LEGSK[mode], total: mode === "smart" ? 12 : 10,
+        asked:0, done:0, used:{}, cnt:{}, follow:[], retry:[], score:0, streak:0, bestStreak:0, first:0,
+        touched:{}, missed:[], cur:null, locked:false };
+  show("play"); advance();
+}
+const avail = k => BY[k].filter(q => !S.used[q.id]);
+function pickSkill(){
+  const fi = S.follow.findIndex(f => f.due <= S.asked && avail(f.k).length);
+  if (fi >= 0) { const k = S.follow[fi].k; S.follow.splice(fi,1); return {k, follow:true}; }
+  const c = S.skills.filter(k => avail(k).length);
+  if (!c.length) return null;
+  const ws = c.map(k => { const s = peek(k); const base = s.n === 0 ? 2.2 : 1 + 2.5*(1 - s.m) + (mastered(s) ? -0.6 : 0);
+    return Math.max(.15, base) / (1 + 1.5*(S.cnt[k]||0)); });
+  let r = Math.random() * ws.reduce((a,b)=>a+b,0);
+  for (let i=0;i<c.length;i++){ r -= ws[i]; if (r <= 0) return {k:c[i], follow:false}; }
+  return {k:c[c.length-1], follow:false};
+}
+function pickQuestion(k){
+  const target = lvlOf(peek(k).l);
+  let best = null, bs = 1e9;
+  avail(k).forEach(q => {
+    const r = P.q[q.id];
+    let sc = Math.abs(q.d - target) * 2 + Math.random() * .6;
+    if (r) { sc += .8; if (P.runs - r.last < 2) sc += 2; if (r.ok >= 2) sc += 1.5; if (r.ok === 0) sc -= 2; }
+    if (sc < bs) { bs = sc; best = q; }
+  });
+  return best;
+}
+function advance(){
+  if (S.asked < S.total) {
+    const p = pickSkill();
+    if (p) { const q = pickQuestion(p.k); S.used[q.id] = 1; S.cnt[p.k] = (S.cnt[p.k]||0) + 1; S.asked++;
+      S.cur = {q, retry:false, follow:p.follow}; return renderQ(); }
+    S.total = S.asked;
+  }
+  if (S.retry.length) { S.cur = {q:S.retry.shift(), retry:true, follow:false}; return renderQ(); }
+  finish();
+}
+
+/* ---------- play ---------- */
+function hud(){
+  $("score").textContent = S.score + " pts";
+  $("streak").textContent = "Streak " + S.streak; $("streak").classList.toggle("hot", S.streak >= 3);
+}
+function renderQ(){
+  const c = S.cur, q = c.q; S.locked = false;
+  const f = S.total ? S.done / S.total : 1;
+  $("boat").style.left = "calc(" + (f*100) + "% - " + (f*72) + "px)";
+  $("count").textContent = c.retry ? "Fix-it lap" : "Question " + S.asked + " of " + S.total;
+  $("lap").textContent = c.retry ? "Second chance!" : c.follow ? "One more like the one you missed" : "";
+  hud();
+  $("tagd").textContent = DNAME[q.d]; $("tagd").className = "tag d" + q.d;
+  $("tagk").textContent = SK[q.k].name;
+  $("ask").textContent = q.q; $("ask").className = q.s ? "ask" : "ask solo";
+  const sent = $("sent"); sent.innerHTML = ""; sent.style.display = q.s ? "" : "none";
+  if (q.s) q.s.split("___").forEach((part, n, arr) => {
+    sent.appendChild(document.createTextNode(part));
+    if (n < arr.length-1) { const b = el("span","blank"); b.innerHTML = "&nbsp;"; sent.appendChild(b); }
+  });
+  const opts = $("opts"); opts.innerHTML = "";
+  shuffle(q.o.map((t,idx)=>({t,idx}))).forEach((o,n) => {
+    const b = el("button","opt"); b.dataset.ok = o.idx === 0 ? "1" : "";
+    b.appendChild(el("span","k","ABCD"[n])); b.appendChild(el("span","",o.t));
+    b.onclick = () => answer(b); opts.appendChild(b);
+  });
+  $("fb").className = "fb";
+}
+function answer(btn){
+  if (S.locked) return; S.locked = true;
+  const c = S.cur, q = c.q, ok = !!btn.dataset.ok;
+  document.querySelectorAll(".opt").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.ok) b.classList.add("right"); else if (b === btn) b.classList.add("wrong"); else b.classList.add("dim");
+  });
+  if (!c.retry) {
+    S.done++;
+    const s = skill(q.k), r = qrec(q.id);
+    if (!S.touched[q.k]) S.touched[q.k] = {l0:s.l, m0:s.m, n:0, r:0};
+    S.touched[q.k].n++; s.n++; r.n++; r.last = P.runs;
+    if (ok) { S.touched[q.k].r++; s.r++; s.m = s.m*.7 + .3; s.l = Math.min(3, s.l + .4); r.ok++; }
+    else { s.m = s.m*.7; s.l = Math.max(1, s.l - .4); r.ok = 0;
+      S.follow.push({k:q.k, due:S.asked + 1}); S.retry.push(q); if (!S.missed.includes(q.k)) S.missed.push(q.k); }
+    save();
+  }
+  if (ok) { S.streak++; S.bestStreak = Math.max(S.bestStreak, S.streak);
+    if (!c.retry) { S.first++; S.score += DPTS[q.d] + (S.streak >= 3 ? 5 : 0); } else S.score += 5; }
+  else S.streak = 0;
+  hud();
+  $("fb").className = "fb on " + (ok ? "good" : "bad");
+  $("fbh").textContent = ok ? (S.streak >= 3 ? S.streak + " in a row! +5 bonus" : pick(CHEERS)) : pick(OOPS);
+  $("fbp").textContent = q.w;
+  const last = S.asked >= S.total && !S.retry.length;
+  $("next").textContent = last ? "Dock the boat" : "Next";
+  try { $("next").focus({preventScroll:true}); $("fb").scrollIntoView({behavior:"smooth", block:"nearest"}); } catch(e) {}
+}
+
+/* ---------- end of run ---------- */
+function skRow(k, t){
+  const s = peek(k), row = el("div","skrow");
+  row.appendChild(el("span","nm",SK[k].name));
+  const lv = el("span","lv", s.n ? DNAME[lvlOf(s.l)] : "Not tried yet");
+  if (t) { const a = lvlOf(t.l0), b = lvlOf(s.l); if (b > a) { lv.textContent = "▲ " + DNAME[b]; lv.className = "lv up"; } else if (b < a) { lv.textContent = "▼ " + DNAME[b]; lv.className = "lv down"; } }
+  if (!t && mastered(s)) lv.textContent = "★ Mastered";
+  row.appendChild(lv);
+  const bar = el("span","bar"), i = el("i"); const pct = s.n ? Math.round(s.m*100) : 0;
+  i.style.width = pct + "%"; i.className = pct >= 75 ? "hi" : pct < 45 ? "lo" : ""; bar.appendChild(i); row.appendChild(bar);
+  row.appendChild(el("span","sm", t ? t.r + " of " + t.n + " right this run" : s.n ? s.r + " of " + s.n + " right so far" : ""));
+  return row;
+}
+function finish(){
+  const pct = S.total ? S.first / S.total : 0, stars = pct >= .9 ? 3 : pct >= .7 ? 2 : 1;
+  const prev = P.best[S.mode] || {stars:0, score:0};
+  P.best[S.mode] = { stars: Math.max(prev.stars, stars), score: Math.max(prev.score, S.score) }; save();
+  $("endleg").textContent = S.mode === "smart" ? "Smart Voyage" : "Leg " + LEGS[S.mode].n + ": " + LEGS[S.mode].title;
+  $("endh").textContent = stars === 3 ? "Docked like a pro!" : stars === 2 ? "Safe at the dock!" : "You made it downriver!";
+  $("endstars").innerHTML = starHTML(stars);
+  $("sFirst").textContent = S.first + "/" + S.total; $("sScore").textContent = S.score; $("sStreak").textContent = S.bestStreak;
+  const r = $("review"); r.innerHTML = "";
+  if (S.missed.length) {
+    r.appendChild(el("h3","","Rules to remember next time"));
+    const ul = el("ul"); S.missed.forEach(k => { const li = el("li"); li.appendChild(el("b","",SK[k].name + ". ")); li.appendChild(document.createTextNode(SK[k].rule)); ul.appendChild(li); });
+    r.appendChild(ul);
+  } else {
+    r.appendChild(el("h3","","A perfect run!"));
+    const p = el("p","","Not a single sandbar. The river will send faster water next time."); p.style.margin = "4px 0 0"; r.appendChild(p);
+  }
+  const m = $("moved"); m.innerHTML = ""; m.appendChild(el("h3","","Skills on this run"));
+  Object.keys(S.touched).forEach(k => m.appendChild(skRow(k, S.touched[k])));
+  renderHome(); show("end");
+}
+
+/* ---------- chart and log ---------- */
+function renderChart(){
+  const tried = ALLSK.filter(k => P.sk[k] && P.sk[k].n), mast = ALLSK.filter(k => P.sk[k] && mastered(P.sk[k]));
+  $("chartsum").textContent = tried.length + " of " + ALLSK.length + " skills tried, " + mast.length + " mastered. Bars show recent accuracy. Each skill moves between Calm water, Swift current and Rapids as answers come in.";
+  const body = $("chartbody"); body.innerHTML = "";
+  ORDER.forEach(l => { const box = el("div","logleg"); box.appendChild(el("h3","",LEGS[l].n + ". " + LEGS[l].title));
+    LEGSK[l].forEach(k => box.appendChild(skRow(k))); body.appendChild(box); });
+  $("resetbox").innerHTML = '<button id="reset">Reset all progress</button>';
+  $("reset").onclick = () => {
+    const b = $("resetbox"); b.innerHTML = "";
+    b.appendChild(document.createTextNode("Erase every score on this device? "));
+    const y = el("button","","Yes, erase"), n = el("button","","Cancel"); n.style.color = "var(--river)";
+    y.onclick = () => { P = {v:2, sk:{}, q:{}, runs:0, best:{}}; save(); renderChart(); renderHome(); };
+    n.onclick = renderChart; b.appendChild(y); b.appendChild(n);
+  };
+}
+function renderLog(){
+  $("logbody").innerHTML = ORDER.map(l => '<div class="logleg"><h3>' + LEGS[l].n + '. ' + LEGS[l].title + '</h3>' +
+    LEGSK[l].map(k => '<div class="rule"><b>' + SK[k].name + '</b><div>' + SK[k].rule.replace(/</g,"&lt;") + '</div><div class="ex">' + SK[k].ex + '</div></div>').join("") + '</div>').join("");
+}
+
+$("next").onclick = advance;
+$("again").onclick = () => start(S.mode);
+$("home2").onclick = () => show("home");
+$("quit").onclick = () => { renderHome(); show("home"); };
+$("openChart").onclick = () => { renderChart(); show("chart"); };
+$("openLog").onclick = () => show("log");
+document.querySelectorAll("[data-home]").forEach(b => b.onclick = () => { renderHome(); show("home"); });
+document.addEventListener("keydown", e => {
+  if (!$("play").classList.contains("on") || !S) return;
+  const n = "abcd".indexOf(e.key.toLowerCase()), m = "1234".indexOf(e.key), idx = n >= 0 ? n : m;
+  if (idx >= 0 && !S.locked) { const b = document.querySelectorAll(".opt")[idx]; if (b) answer(b); }
+});
+renderHome(); renderLog();
+</script>
+</body>
+</html>
