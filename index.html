@@ -126,6 +126,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rule .ex{color:var(--soft);font-size:16px;margin-top:2px}
 .rule .ex i{color:var(--good);font-style:normal;font-weight:700}
 .back{background:none;border:0;color:var(--river);font-weight:700;padding:8px 0}
+.rep ul{margin:6px 0 12px;padding-left:20px}
+.rep p{margin:6px 0 12px}
+.rep .small{font-size:14px;color:var(--soft);margin:10px 0 0}
+a.go{display:block;text-align:center;text-decoration:none}
+.rep .ghost{width:100%;margin-top:10px;background:var(--card)}
+.rep textarea{width:100%;height:160px;margin-top:10px;font:14px/1.4 ui-monospace,monospace;border:2px solid var(--line);border-radius:10px;padding:8px}
+.mailrow{display:grid;gap:6px;margin-top:12px;font-size:15px;font-weight:700}
+.mailrow input{font:inherit;font-weight:400;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff;width:100%}
 .reset{margin-top:22px;text-align:center;font-size:15px;color:var(--soft)}
 .reset button{background:none;border:0;color:var(--bad);font-weight:700;text-decoration:underline;padding:8px}
 @media (prefers-reduced-motion:reduce){.boat{transition:none}.fb.on{animation:none}}
@@ -199,6 +207,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     </div>
     <div class="review" id="review"></div>
     <div class="review" id="moved"></div>
+    <div class="review rep" id="report"></div>
     <div class="btns">
       <button class="go" id="again">Go again</button>
       <button class="ghost" id="home2">Back to the map</button>
@@ -211,6 +220,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="back" data-home>&larr; Back to the map</button>
     <h2 style="font-size:32px;font-weight:800">Pilot's Chart</h2>
     <p style="margin:6px 0 0;color:var(--soft)" id="chartsum"></p>
+    <div class="logleg rep" id="chartreport"></div>
     <div id="chartbody"></div>
     <div class="reset" id="resetbox"><button id="reset">Reset all progress</button></div>
   </div>
@@ -806,13 +816,63 @@ function finish(){
   }
   const m = $("moved"); m.innerHTML = ""; m.appendChild(el("h3","","Skills on this run"));
   Object.keys(S.touched).forEach(k => m.appendChild(skRow(k, S.touched[k])));
+  reportCard($("report"), {name: S.mode === "smart" ? "Smart Voyage" : LEGS[S.mode].title, first:S.first, total:S.total, score:S.score, missed:S.missed});
   renderHome(); show("end");
+}
+
+/* ---------- parent report ---------- */
+function needsWork(){
+  return ALLSK.filter(k => { const s = P.sk[k]; return s && s.n >= 2 && !mastered(s) && (s.m < .6 || lvlOf(s.l) === 1); })
+    .sort((a,b) => P.sk[a].m - P.sk[b].m);
+}
+const repLine = k => { const s = P.sk[k]; return SK[k].name + ": " + s.r + " of " + s.n + " right, level " + DNAME[lvlOf(s.l)]; };
+function buildReport(run){
+  const d = new Date().toLocaleDateString(undefined, {year:"numeric", month:"short", day:"numeric"});
+  const L = ["River Run: Grammar Pilot progress report", d, ""];
+  if (run) {
+    L.push("THIS RUN: " + run.name + ", " + run.first + " of " + run.total + " right on the first try, " + run.score + " points.");
+    if (run.missed.length) L.push("Missed on this run: " + run.missed.map(k => SK[k].name).join("; ") + ".");
+    L.push("");
+  }
+  const nw = needsWork(), st = ALLSK.filter(k => P.sk[k] && mastered(P.sk[k]));
+  L.push("NEEDS MORE WORK");
+  if (nw.length) nw.slice(0,6).forEach(k => L.push("- " + repLine(k)));
+  else L.push("- Nothing flagged yet. A skill is flagged after at least two tries with low accuracy.");
+  if (nw.length) { L.push("", "RULES TO REVIEW"); nw.slice(0,3).forEach(k => L.push("- " + SK[k].name + ": " + SK[k].rule)); }
+  L.push("", "STRONG SKILLS", st.length ? "- " + st.map(k => SK[k].name).join("; ") : "- None mastered yet.");
+  const tried = ALLSK.filter(k => P.sk[k] && P.sk[k].n), ans = tried.reduce((a,k) => a + P.sk[k].n, 0), right = tried.reduce((a,k) => a + P.sk[k].r, 0);
+  L.push("", "OVERALL: " + tried.length + " of " + ALLSK.length + " skills tried, " + st.length + " mastered, " + right + " of " + ans + " answers right on the first try across " + P.runs + " runs.");
+  return {subject:"Grammar Pilot report, " + d, body:L.join("\n"), nw};
+}
+function reportCard(box, run){
+  const r = buildReport(run); box.innerHTML = "";
+  box.appendChild(el("h3","","Report for parents"));
+  if (r.nw.length) {
+    box.appendChild(el("p","","Skills that need more work:"));
+    const ul = el("ul"); r.nw.slice(0,6).forEach(k => ul.appendChild(el("li","",repLine(k)))); box.appendChild(ul);
+  } else box.appendChild(el("p","","No skills are flagged yet. A skill shows up here after at least two tries with low accuracy."));
+  const to = /^[^\s@,;?&]+@[^\s@,;?&]+\.[^\s@,;?&]+$/.test(P.mail || "") ? P.mail : "";
+  const a = el("a","go","Email this report");
+  a.href = "mailto:" + to + "?subject=" + encodeURIComponent(r.subject) + "&body=" + encodeURIComponent(r.body);
+  box.appendChild(a);
+  const c = el("button","ghost","Copy report instead");
+  c.onclick = () => {
+    const fallback = () => { if (!box.querySelector("textarea")) { const t = el("textarea"); t.value = r.body; t.readOnly = true; box.insertBefore(t, c.nextSibling); t.select(); } };
+    try { navigator.clipboard.writeText(r.body).then(() => { c.textContent = "Copied!"; }, fallback); } catch(e) { fallback(); }
+  };
+  box.appendChild(c);
+  box.appendChild(el("p","small", to ? "Opens your email app with the report addressed to " + to + "." : "Opens your email app with the report filled in. Add a parent's address in the Pilot's Chart to prefill the To line."));
 }
 
 /* ---------- chart and log ---------- */
 function renderChart(){
   const tried = ALLSK.filter(k => P.sk[k] && P.sk[k].n), mast = ALLSK.filter(k => P.sk[k] && mastered(P.sk[k]));
   $("chartsum").textContent = tried.length + " of " + ALLSK.length + " skills tried, " + mast.length + " mastered. Bars show recent accuracy. Each skill moves between Calm water, Swift current and Rapids as answers come in.";
+  const cr = $("chartreport"); reportCard(cr, null);
+  const lab = el("label","mailrow","Parent email for reports (saved on this device only)"), inp = el("input");
+  inp.type = "email"; inp.placeholder = "name@example.com"; inp.value = P.mail || ""; inp.autocomplete = "email";
+  inp.onchange = () => { P.mail = inp.value.trim(); save(); renderChart(); };
+  lab.appendChild(inp); cr.appendChild(lab);
   const body = $("chartbody"); body.innerHTML = "";
   ORDER.forEach(l => { const box = el("div","logleg"); box.appendChild(el("h3","",LEGS[l].n + ". " + LEGS[l].title));
     LEGSK[l].forEach(k => box.appendChild(skRow(k))); body.appendChild(box); });
@@ -821,7 +881,7 @@ function renderChart(){
     const b = $("resetbox"); b.innerHTML = "";
     b.appendChild(document.createTextNode("Erase every score on this device? "));
     const y = el("button","","Yes, erase"), n = el("button","","Cancel"); n.style.color = "var(--river)";
-    y.onclick = () => { P = {v:2, sk:{}, q:{}, runs:0, best:{}}; save(); renderChart(); renderHome(); };
+    y.onclick = () => { P = {v:2, sk:{}, q:{}, runs:0, best:{}, mail:P.mail}; save(); renderChart(); renderHome(); };
     n.onclick = renderChart; b.appendChild(y); b.appendChild(n);
   };
 }
